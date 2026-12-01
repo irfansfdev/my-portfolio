@@ -49,7 +49,7 @@ const TECH_NODES: TechNode[] = [
     icon: Layers,
     highlight: "#fbbf24",
     description: "Server Components, Server Actions, Dynamic OG, Edge Middleware, ISR caching.",
-    projectLink: "BabulShop & Hospital System",
+    projectLink: "BabulShops & MediFlow",
     metrics: "100/100 Lighthouse · <0.4s FCP",
     role: "Full-Stack Application Core",
     tier: "architecture",
@@ -64,7 +64,7 @@ const TECH_NODES: TechNode[] = [
     icon: Code2,
     highlight: "#38bdf8",
     description: "Strict generic schemas, end-to-end typed RPCs, runtime Zod validation.",
-    projectLink: "BabulShop & Typing Speed",
+    projectLink: "BabulShops & KeySprint",
     metrics: "0 Runtime Type Faults",
     role: "End-to-End Type Contract",
     tier: "architecture",
@@ -94,7 +94,7 @@ const TECH_NODES: TechNode[] = [
     icon: Database,
     highlight: "#34d399",
     description: "Row Level Security (RLS), multi-tenant auth, Postgres RPCs, real-time channels.",
-    projectLink: "BabulShop Flagship",
+    projectLink: "BabulShops Flagship",
     metrics: "Sub-12ms Edge Latencies",
     role: "Multi-Tenant Data Persistence",
     tier: "backend",
@@ -146,13 +146,13 @@ interface ShowcaseProject {
 
 const SHOWCASE_PROJECTS: ShowcaseProject[] = [
   {
-    id: "babulshop",
+    id: "babulshops",
     tag: "FLAGSHIP / MULTI-VENDOR",
-    title: "BabulShop",
+    title: "BabulShops",
     subtitle: "Enterprise Multi-Vendor Commerce",
-    description: "Engineered with 4 distinct user tiers, multi-cart unified checkout, and Supabase RLS security policies.",
+    description: "Engineered with 4 roles, multi-cart unified checkout, and Supabase RLS security policies.",
     badge: "RLS VERIFIED",
-    metrics: { label: "ACTIVE CARTS", value: "1,480+" },
+    metrics: { label: "ROLES", value: "4" },
     sparkline: [35, 55, 48, 72, 60, 85, 78, 100],
     technologies: ["Next.js 15", "Supabase", "TypeScript", "Tailwind"],
     link: "#projects",
@@ -875,7 +875,7 @@ export default function OrbitStack() {
             {/* CARD 1: LIVE PROJECT SHOWCASE HUD (TOP/LEFT CARD) */}
             {/* ---------------------------------------------------- */}
             <div
-              className="group relative overflow-hidden rounded-2xl border border-amber-500/25 bg-[#060a12]/85 p-3.5 shadow-[0_12px_36px_rgba(0,0,0,0.5)] backdrop-blur-xl transition-all duration-300 hover:border-amber-400/50 hover:shadow-[0_0_24px_rgba(251,191,36,0.15)] sm:p-4"
+              className="orbit-project-card group relative min-h-[250px] overflow-hidden rounded-2xl border border-amber-500/25 bg-[#060a12]/85 p-3.5 shadow-[0_12px_36px_rgba(0,0,0,0.5)] backdrop-blur-xl transition-all duration-300 hover:border-amber-400/50 hover:shadow-[0_0_24px_rgba(251,191,36,0.15)] sm:p-4"
             >
               {/* Cyber Corner Decals */}
               <span className="absolute top-1.5 left-1.5 font-mono text-[8px] text-amber-500/40">
@@ -1143,6 +1143,24 @@ export default function OrbitStack() {
 
         .animate-pulse-slow {
           animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @media (min-width: 640px) {
+          .orbit-stack .orbit-project-card {
+            min-height: 266px;
+          }
+        }
+
+        @media (min-width: 1024px) {
+          .orbit-stack .orbit-project-card {
+            min-height: 334px;
+          }
+        }
+
+        @media (min-width: 1366px) {
+          .orbit-stack .orbit-project-card {
+            min-height: 263px;
+          }
         }
 
         @media (max-width: 640px) {

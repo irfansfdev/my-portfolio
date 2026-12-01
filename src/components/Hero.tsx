@@ -57,14 +57,14 @@ function MagneticButton({
 const featuredProjects = [
   {
     id: "marketplace",
-    name: "Multi-Vendor Marketplace",
+    name: "BabulShops",
     category: "Commerce / Platform",
     headline: "One checkout.\nMany shops.",
     description: "A complete marketplace flow, from storefront to fulfillment.",
     accent: "#35d5e8",
-    metric: "1,284",
-    metricLabel: "ORDERS THIS MONTH",
-    items: ["Customer", "Shop owner", "Admin"],
+    metric: "4",
+    metricLabel: "ROLES",
+    items: ["Customer", "Shop Admin", "Rider", "Super Admin"],
     technologies: "NEXT.JS  /  SUPABASE",
     icon: ShoppingBag,
     bars: [34, 48, 42, 70, 55, 84, 68, 100],
@@ -306,7 +306,7 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="hero-section relative isolate flex min-h-[100svh] w-full items-center overflow-visible px-5 pb-20 pt-[104px] sm:px-8 sm:pt-[108px] md:px-10 md:pb-28 md:pt-[108px]"
+      className="hero-section relative isolate flex min-h-[90svh] w-full items-center overflow-visible px-5 pb-8 pt-[104px] sm:px-8 sm:pt-[108px] md:px-10 md:pb-8 md:pt-[108px]"
     >
       <div
         aria-hidden="true"
@@ -593,7 +593,7 @@ export default function Hero() {
             align-items: flex-start;
             overflow-x: clip;
             padding-top: 80px;
-            padding-bottom: 48px;
+            padding-bottom: 32px;
           }
 
           #home .hero-copy {

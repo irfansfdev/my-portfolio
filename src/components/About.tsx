@@ -1,214 +1,646 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import {
+  animate,
   motion,
+  useInView,
+  useMotionValue,
+  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useTransform,
   type MotionValue,
 } from "framer-motion";
+import { Check, Code2, MapPin, Sparkles } from "lucide-react";
+import { PROJECT_COUNT } from "./Projects";
 
-const ease = [0.22, 1, 0.36, 1] as const;
+const ABOUT_CONFIG = {
+  sectionLabel: "/ 02 — ABOUT",
+  statement: [
+    { text: "I'm a full stack developer who builds complete products, from the database to the last pixel. I care about fast, clean code and interfaces that feel effortless, where " },
+    { text: "performance", accent: true },
+    { text: " and " },
+    { text: "thoughtful motion", accent: true },
+    { text: " work together." },
+  ],
+  heading: {
+    before: "Code is my ",
+    accent: "craft",
+    after: ", not just my job.",
+  },
+  paragraph:
+    "My problem-solving approach is rooted in clean, maintainable architecture — componentized systems that scale gracefully as products grow. Every project is an opportunity to push a little further on speed, accessibility, and delight.",
+  stats: {
+    projects: "PROJECTS",
+    coreStackLabel: "CORE STACK",
+    coreStack: "React / Next.js",
+    coreStackCaption: "Plus Laravel and Django",
+    basedInLabel: "BASED IN",
+    basedIn: "Karachi, PK",
+    projectsCaption: "Built and showcased here",
+    basedInCaption: "Open to remote roles",
+  },
+  statusCard: {
+    label: "STATUS",
 
-/* ---------------------------------- data ---------------------------------- */
+    info: [
+      { label: "Focus", value: "Full-stack web apps", icon: "code" },
+      { label: "Exploring", value: "AI agents and automation", icon: "sparkles" },
+      { label: "Open to", value: "Karachi, Lahore, Islamabad, Remote", icon: "location" },
+    ],
+  },
+  actions: {
+    projects: "View projects",
+    contact: "Contact",
+    cv: "View CV",
+  },
+  accessibility: {
+    profileHighlights: "Profile highlights",
+    marquee: "Portfolio role marquee",
+  },
+  journeyTitle: "Education & journey",
+  journey: [
+    {
+      label: "Education",
+      title: "Bachelor in Computer Science",
+      subtitle: "Iqra University",
+      meta: ["2026", "GPA 3.14"],
+    },
+    {
+      label: "Internship",
+      title: "Information Technology Services",
+      subtitle: "",
+      meta: ["Completed"],
+    },
+    {
+      label: "NOW",
+      title: "Open to junior full-stack developer roles",
+      subtitle: "",
+      meta: [],
+      current: true,
+    },
+  ],
+  marqueeText: "FULL STACK DEVELOPER  /  UI ENGINEER  /  PROBLEM SOLVER  /  ",
+  cvUrl: "",
+} as const;
 
-type Seg = { t: string; cls?: string };
-
-// Statement: scroll karne par word-by-word roshan hoti hai
-const statement: Seg[] = [
-  { t: "I'm a full stack developer who builds complete products, from the database to the last pixel. I care about fast, clean code and interfaces that feel effortless, where " },
-  { t: "performance", cls: "text-gradient" },
-  { t: " and " },
-  { t: "thoughtful motion", cls: "text-gradient" },
-  { t: " work together." },
-];
-
-const profile = [
-  { label: "Degree", value: "Bachelor in Computer Science" },
-  { label: "University", value: "Iqra University" },
-  { label: "Graduated", value: "2026" },
-  { label: "GPA", value: "3.14" },
-  { label: "Status", value: "Internship Completed @ Information Technology Services", live: true },
-];
-
-const words = statement.flatMap((seg) =>
-  seg.t
-    .split(" ")
+const statementWords = ABOUT_CONFIG.statement.flatMap((segment) =>
+  segment.text
+    .trim()
+    .split(/\s+/)
     .filter(Boolean)
-    .map((w) => ({ w, cls: seg.cls })),
+    .map((text) => ({ text, accent: "accent" in segment && segment.accent })),
 );
+const MARQUEE_FONT_CLASS =
+  "text-[clamp(1.5rem,7.5vw,8rem)] max-[639px]:text-[clamp(2.25rem,11vw,3.25rem)]";
 
-/* -------------------------------- components ------------------------------- */
-
-function Word({
+function RevealedWord({
   text,
-  cls,
-  range,
+  accent,
   progress,
-  reduce,
+  range,
+  complete,
 }: {
   text: string;
-  cls?: string;
-  range: [number, number];
+  accent?: boolean;
   progress: MotionValue<number>;
-  reduce: boolean;
+  range: [number, number];
+  complete: boolean;
 }) {
-  const opacity = useTransform(progress, range, [0.18, 1]);
-  const y = useTransform(progress, range, [4, 0]);
+  const opacity = useTransform(progress, range, [0.28, 1]);
+  const y = useTransform(progress, range, [3, 0]);
+  const underline = useTransform(progress, range, [0, 1]);
+
   return (
-    <motion.span style={reduce ? undefined : { opacity, y }} className={`mr-[0.28em] inline-block ${cls ?? "text-white"}`}>
+    <motion.span
+      style={{ opacity: complete ? 1 : opacity, y: complete ? 0 : y }}
+      className={`relative mr-[0.28em] inline-block ${accent ? "text-gradient" : "text-(--text-primary)"}`}
+    >
       {text}
+      {accent && (
+        <motion.span
+          aria-hidden="true"
+          style={{ scaleX: complete ? 1 : underline }}
+          className="absolute -bottom-[0.08em] left-0 h-[2px] w-full origin-left rounded-full bg-(--theme-primary)"
+        />
+      )}
     </motion.span>
   );
 }
 
-function ScrollStatement() {
+function RevealingStatement() {
   const ref = useRef<HTMLParagraphElement>(null);
-  const reduce = !!useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.55"] });
+  const completedRef = useRef(false);
+  const [complete, setComplete] = useState(false);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 85%", "end 50%"],
+  });
+
+  useMotionValueEvent(scrollYProgress, "change", (value) => {
+    if (value >= 1 && !completedRef.current) {
+      completedRef.current = true;
+      setComplete(true);
+    }
+  });
 
   return (
     <p
       ref={ref}
-      className="font-display max-w-4xl text-[1.375rem] font-medium leading-[1.45] tracking-tight sm:text-[1.625rem] lg:text-[2rem] lg:leading-[1.4]"
+      className="about-statement min-w-0 font-display font-medium tracking-tight text-[clamp(1.5rem,2vw,1.75rem)] leading-[1.3] max-[639px]:text-[clamp(1.15rem,5.2vw,1.5rem)] max-[639px]:leading-[1.35]"
     >
-      {words.map((item, i) => (
-        <Word
-          key={i}
-          text={item.w}
-          cls={item.cls}
-          reduce={reduce}
+      {statementWords.map((word, index) => (
+        <RevealedWord
+          key={`${word.text}-${index}`}
+          text={word.text}
+          accent={word.accent}
           progress={scrollYProgress}
-          range={[i / words.length, Math.min(1, (i + 2) / words.length)]}
+          range={[index / statementWords.length, Math.min(1, (index + 1) / statementWords.length)]}
+          complete={complete}
         />
       ))}
     </p>
   );
 }
 
-function ProfileRow({ label, value, live, index }: { label: string; value: string; live?: boolean; index: number }) {
+function StaticStatement() {
   return (
-    <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.8 }} className="group relative">
-      <motion.span
-        variants={{ hidden: { scaleX: 0 }, show: { scaleX: 1, transition: { duration: 1, delay: index * 0.07, ease } } }}
-        className="absolute left-0 top-0 h-px w-full origin-left bg-white/15"
-      />
-      <motion.div
-        variants={{
-          hidden: { opacity: 0, y: 18 },
-          show: { opacity: 1, y: 0, transition: { duration: 0.8, delay: 0.1 + index * 0.07, ease } },
-        }}
-        className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:gap-8 sm:py-5"
-      >
-        <span className="w-28 shrink-0 font-mono text-[10px] uppercase tracking-[0.25em] text-slate-500 transition-colors duration-500 group-hover:text-white">
-          {label}
+    <p
+      className="about-statement min-w-0 font-display font-medium tracking-tight text-(--text-primary) text-[clamp(1.5rem,2vw,1.75rem)] leading-[1.3] max-[639px]:text-[clamp(1.15rem,5.2vw,1.5rem)] max-[639px]:leading-[1.35]"
+    >
+      {ABOUT_CONFIG.statement.map((segment, index) => (
+        <span key={index} className={"accent" in segment && segment.accent ? "text-gradient" : undefined}>
+          {segment.text}
         </span>
-        <span className="font-display flex items-center gap-3 text-lg font-medium text-slate-200 transition-transform duration-500 group-hover:translate-x-2 group-hover:text-white sm:text-xl">
-          {live && (
-            <span className="relative flex h-2.5 w-2.5 shrink-0">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
-            </span>
-          )}
-          {value}
-        </span>
-      </motion.div>
-    </motion.div>
+      ))}
+    </p>
   );
 }
 
-/** Do lines jo scroll ke saath ulti directions mein chalti hain */
-function ScrollMarquee() {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  // marquee ka apna scroll progress, taaki jab ye screen ke beech mein ho tab text sahi jagah dikhe
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const xLeft = useTransform(scrollYProgress, [0, 1], ["0%", "-15%"]);
-  const xRight = useTransform(scrollYProgress, [0, 1], ["-15%", "0%"]);
-  const text = "FULL STACK DEVELOPER  /  UI ENGINEER  /  PROBLEM SOLVER  /  ";
-
+function StatusCard({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <div
-      ref={ref}
-      aria-hidden
-      className="pointer-events-none mt-16 select-none overflow-hidden border-y border-white/10 py-6 sm:mt-24 sm:py-9"
+      className="about-status-card flex min-w-0 flex-col gap-1.5 rounded-2xl border p-3.5 sm:p-3"
+      style={{
+        borderColor: "color-mix(in srgb, var(--theme-primary) 22%, var(--glass-border))",
+        backgroundColor: "color-mix(in srgb, var(--theme-primary) 5%, var(--theme-bg-darkest))",
+        backgroundImage: "radial-gradient(color-mix(in srgb, var(--theme-primary) 10%, transparent) 1px, transparent 1px)",
+        backgroundSize: "16px 16px",
+        boxShadow: "inset 0 0 28px color-mix(in srgb, var(--theme-primary) 5%, transparent)",
+      }}
     >
-      <motion.div style={reduce ? undefined : { x: xLeft }} className="flex w-max whitespace-nowrap">
-        <span
-          className="font-display text-[2.25rem] font-extrabold leading-none sm:text-[3.6rem] lg:text-[4.75rem]"
-          style={{ color: "transparent", WebkitTextStroke: "1px rgba(255,255,255,0.4)" }}
-        >
-          {text.repeat(3)}
-        </span>
-      </motion.div>
-      <motion.div style={reduce ? undefined : { x: xRight }} className="mt-3 flex w-max whitespace-nowrap sm:mt-5">
-        <span className="font-display text-gradient text-[2.25rem] font-extrabold leading-none sm:text-[3.6rem] lg:text-[4.75rem]">
-          {text.repeat(3)}
-        </span>
-      </motion.div>
+      <style>{`
+        #about .about-status-card {
+          transition: border-color 220ms ease, box-shadow 220ms ease;
+        }
+        #about .about-status-card:hover {
+          border-color: color-mix(in srgb, var(--theme-primary) 48%, var(--glass-border));
+          box-shadow: inset 0 0 28px color-mix(in srgb, var(--theme-primary) 8%, transparent),
+            0 0 18px color-mix(in srgb, var(--theme-primary) 14%, transparent);
+        }
+      `}</style>
+      <div className="flex items-center justify-between gap-3">
+        <p className="min-w-0 font-mono text-xs font-semibold tracking-[0.18em] text-(--text-secondary) max-[639px]:text-[13px]">
+          {ABOUT_CONFIG.statusCard.label}
+        </p>
+        <div className="flex min-w-0 items-center gap-2">
+          <motion.span
+            aria-hidden="true"
+            animate={reducedMotion ? undefined : { opacity: [0.65, 1, 0.65], scale: [0.9, 1, 0.9] }}
+            transition={reducedMotion ? undefined : { duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+            className="h-2 w-2 shrink-0 rounded-full bg-(--theme-success)"
+          />
+          <p className="min-w-0 text-wrap-balance text-right font-display text-[15px] font-semibold leading-snug text-(--text-primary) max-[639px]:text-sm">
+            {ABOUT_CONFIG.statusCard.status}
+          </p>
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        {ABOUT_CONFIG.statusCard.info.map((item) => {
+          const Icon = item.icon === "code" ? Code2 : item.icon === "sparkles" ? Sparkles : MapPin;
+          return (
+            <div
+              key={item.label}
+              className="flex min-w-0 items-center gap-2"
+            >
+              <span
+                className="grid h-5 w-5 shrink-0 place-items-center rounded-md"
+                style={{ backgroundColor: "color-mix(in srgb, var(--theme-primary) 10%, transparent)" }}
+              >
+                <Icon size={14} aria-hidden="true" className="text-(--theme-primary-light)" />
+              </span>
+              <p className="min-w-0 font-display text-sm leading-snug text-(--text-primary) max-[639px]:text-[13px]">
+                <span className="font-mono text-xs font-medium text-(--text-secondary) max-[639px]:text-[13px]">
+                  {item.label}:
+                </span>{" "}
+                <span className="text-[15px]">
+                  {item.value}
+                </span>
+              </p>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
 
-/* ---------------------------------- section --------------------------------- */
+function ProjectCount({ reducedMotion }: { reducedMotion: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.6 });
+  const count = useMotionValue(0);
+  const display = useTransform(count, (value) => String(Math.round(value)).padStart(2, "0"));
+
+  useEffect(() => {
+    if (!inView || reducedMotion) return;
+    const controls = animate(count, PROJECT_COUNT, { duration: 0.75, ease: "easeOut" });
+    return () => controls.stop();
+  }, [count, inView, reducedMotion]);
+
+  useEffect(() => {
+    if (inView && reducedMotion) count.set(PROJECT_COUNT);
+  }, [count, inView, reducedMotion]);
+
+  return <motion.span ref={ref}>{reducedMotion ? String(PROJECT_COUNT).padStart(2, "0") : display}</motion.span>;
+}
+
+function StatTiles({ reducedMotion }: { reducedMotion: boolean }) {
+  const tiles = [
+    {
+      label: ABOUT_CONFIG.stats.projects,
+      value: <ProjectCount reducedMotion={reducedMotion} />,
+      caption: ABOUT_CONFIG.stats.projectsCaption,
+    },
+    {
+      label: ABOUT_CONFIG.stats.coreStackLabel,
+      value: ABOUT_CONFIG.stats.coreStack,
+      caption: ABOUT_CONFIG.stats.coreStackCaption,
+    },
+    {
+      label: ABOUT_CONFIG.stats.basedInLabel,
+      value: ABOUT_CONFIG.stats.basedIn,
+      caption: ABOUT_CONFIG.stats.basedInCaption,
+    },
+  ];
+
+  return (
+    <div
+      className="about-stat-grid grid min-w-0 grid-cols-1 items-stretch gap-2 sm:grid-cols-3"
+      aria-label={ABOUT_CONFIG.accessibility.profileHighlights}
+    >
+      <style>{`
+        #about .about-stat-value {
+          font-size: clamp(1.35rem, 2.6vw, 2.1rem);
+          line-height: 1.1;
+          letter-spacing: -0.045em;
+          min-width: 0;
+          overflow-wrap: anywhere;
+          text-wrap: balance;
+        }
+        #about .about-stat-caption {
+          min-width: 0;
+          overflow-wrap: anywhere;
+          text-wrap: balance;
+          transform: scaleX(0.9);
+          transform-origin: left center;
+        }
+        @media (max-width: 639px) {
+          #about .about-stat-value {
+            font-size: clamp(1.15rem, 5.4vw, 1.5rem);
+          }
+          #about .about-stat-tile {
+            padding: 12px 14px;
+          }
+          #about .about-stat-caption {
+            transform: none;
+          }
+        }
+        @media (min-width: 640px) and (max-width: 1023px) {
+          #about .about-stat-value {
+            font-size: clamp(1.1rem, 2.8vw, 1.6rem);
+          }
+        }
+      `}</style>
+      {tiles.map((tile) => (
+        <div
+          key={tile.label}
+          className="about-stat-tile flex h-full min-w-0 flex-col gap-1.5 rounded-xl border px-3.5 py-3 sm:gap-2 sm:p-4"
+          style={{
+            borderColor: "color-mix(in srgb, var(--theme-primary) 18%, var(--glass-border))",
+            borderTopWidth: "2px",
+            borderTopColor: "var(--theme-primary)",
+            backgroundColor: "color-mix(in srgb, var(--theme-primary) 4%, var(--theme-bg-darkest))",
+          }}
+        >
+          <p className="font-mono text-xs font-medium tracking-[0.1em] text-(--text-secondary)">
+            {tile.label}
+          </p>
+          <p className="about-stat-value min-w-0 font-display font-bold tabular-nums text-(--text-primary)">
+            {tile.value}
+          </p>
+          <p className="about-stat-caption mt-auto font-mono text-xs text-(--text-secondary)">
+            {tile.caption}
+          </p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function JourneyTimeline({ reducedMotion }: { reducedMotion: boolean }) {
+  return (
+    <div className="min-w-0">
+      <h3 className="font-display text-xl font-bold text-(--text-primary) max-[639px]:text-lg sm:text-2xl">
+        {ABOUT_CONFIG.journeyTitle}
+      </h3>
+      <ol className="mt-5 grid" style={{ rowGap: "clamp(14px, 2.4svh, 24px)" }}>
+        {ABOUT_CONFIG.journey.map((item, index) => {
+          const current = "current" in item && item.current;
+          const nextItem = ABOUT_CONFIG.journey[index + 1];
+          const nextCurrent = nextItem && "current" in nextItem && nextItem.current;
+
+          return (
+            <motion.li
+              key={item.label}
+              initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+              whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: reducedMotion ? 0 : 0.35, delay: reducedMotion ? 0 : index * 0.1, ease: "easeOut" }}
+              className="grid min-w-0 grid-cols-[32px_minmax(0,1fr)] items-stretch gap-3"
+            >
+              <div className="relative">
+                {!current && index < ABOUT_CONFIG.journey.length - 1 && (
+                  <motion.span
+                    aria-hidden="true"
+                    initial={reducedMotion ? false : { scaleY: 0 }}
+                    whileInView={reducedMotion ? undefined : { scaleY: 1 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: reducedMotion ? 0 : 0.75, ease: "easeOut" }}
+                    className="absolute left-[15px] top-2 z-0 w-0.5 origin-top rounded-full"
+                    style={{
+                      height: `calc(100% + clamp(14px, 2.4svh, 24px)${nextCurrent ? " + 8px" : ""})`,
+                      backgroundImage: "linear-gradient(to bottom, var(--theme-primary), var(--theme-success))",
+                    }}
+                  />
+                )}
+                <motion.span
+                  aria-hidden="true"
+                  className={`absolute left-2 z-10 grid h-4 w-4 place-items-center rounded-full border-2 ${
+                    current ? "top-2" : "top-0"
+                  }`}
+                  animate={current && !reducedMotion ? { scale: [1, 1.18, 1], opacity: [0.7, 1, 0.7] } : undefined}
+                  transition={current && !reducedMotion ? { duration: 1.8, repeat: Infinity, ease: "easeInOut" } : undefined}
+                  style={{
+                    borderColor: current ? "var(--theme-success)" : "var(--theme-primary)",
+                    backgroundColor: "var(--theme-bg-darkest)",
+                  }}
+                >
+                  {current ? (
+                    <span className="h-1.5 w-1.5 rounded-full bg-(--theme-success)" />
+                  ) : (
+                    <Check size={9} aria-hidden="true" className="text-(--theme-primary)" />
+                  )}
+                </motion.span>
+              </div>
+              <div
+                className={`about-journey-content min-w-0 wrap-anywhere ${current ? "rounded-xl border p-3" : ""}`}
+                style={current ? {
+                  borderColor: "color-mix(in srgb, var(--theme-success) 24%, var(--glass-border))",
+                  backgroundColor: "color-mix(in srgb, var(--theme-success) 5%, var(--theme-bg-darkest))",
+                } : undefined}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="min-w-0 font-mono text-xs font-medium uppercase tracking-[0.14em] text-(--text-secondary)">
+                    {item.label}
+                  </p>
+                  {current && (
+                    <span className="min-w-0 rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold tracking-[0.1em] text-(--theme-success) max-[639px]:text-xs" style={{ borderColor: "color-mix(in srgb, var(--theme-success) 40%, var(--glass-border))" }}>
+                      NOW
+                    </span>
+                  )}
+                </div>
+                <h4 className="mt-1 min-w-0 font-display text-base font-semibold leading-snug text-(--text-primary) max-[639px]:text-[15px]">
+                  {item.title}
+                </h4>
+                {item.subtitle && (
+                  <p className="mt-1 min-w-0 text-sm leading-relaxed text-(--text-secondary) max-[639px]:text-[13px]">
+                    {item.subtitle}
+                  </p>
+                )}
+                {item.meta.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {item.meta.map((meta) => (
+                      <span key={meta} className="min-w-0 wrap-anywhere rounded-md border px-2 py-1 font-mono text-xs text-(--text-secondary)" style={{ borderColor: "var(--glass-border)" }}>
+                        {meta}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </motion.li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+function AnimatedMarquee() {
+  const maskImage = "linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%)";
+
+  return (
+    <div role="region" className="about-marquee min-w-0 overflow-hidden border-y py-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--theme-primary-light) sm:py-6" style={{ borderColor: "var(--glass-border)", maskImage, WebkitMaskImage: maskImage }} tabIndex={0} aria-label={ABOUT_CONFIG.accessibility.marquee}>
+      <p className="sr-only">{ABOUT_CONFIG.marqueeText}</p>
+      <style>{`
+        @keyframes about-marquee-forward {
+          from { transform: translateX(0); }
+          to { transform: translateX(-50%); }
+        }
+        @keyframes about-marquee-backward {
+          from { transform: translateX(-50%); }
+          to { transform: translateX(0); }
+        }
+        #about .about-marquee-track {
+          animation-timing-function: linear;
+          animation-iteration-count: infinite;
+          will-change: transform;
+        }
+        #about .about-marquee-forward { animation-name: about-marquee-forward; animation-duration: 45s; }
+        #about .about-marquee-backward { animation-name: about-marquee-backward; animation-duration: 50s; }
+        #about .about-marquee:hover .about-marquee-track,
+        #about .about-marquee:focus-within .about-marquee-track {
+          animation-play-state: paused;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          #about .about-marquee-track {
+            animation: none;
+            transform: none;
+            will-change: auto;
+          }
+        }
+      `}</style>
+      <div
+        aria-hidden="true"
+        className="about-marquee-track about-marquee-forward flex w-max whitespace-nowrap"
+      >
+        <span className={`font-display font-extrabold leading-none ${MARQUEE_FONT_CLASS}`} style={{ color: "transparent", WebkitTextStroke: "1px var(--theme-primary-light)" }}>
+          {ABOUT_CONFIG.marqueeText}
+        </span>
+        <span className={`font-display font-extrabold leading-none ${MARQUEE_FONT_CLASS}`} style={{ color: "transparent", WebkitTextStroke: "1px var(--theme-primary-light)" }}>
+          {ABOUT_CONFIG.marqueeText}
+        </span>
+      </div>
+      <div
+        aria-hidden="true"
+        className="about-marquee-track about-marquee-backward mt-2 flex w-max whitespace-nowrap sm:mt-4"
+      >
+        <span className={`font-display text-gradient font-extrabold leading-none ${MARQUEE_FONT_CLASS}`}>
+          {ABOUT_CONFIG.marqueeText}
+        </span>
+        <span className={`font-display text-gradient font-extrabold leading-none ${MARQUEE_FONT_CLASS}`}>
+          {ABOUT_CONFIG.marqueeText}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function StaticMarquee() {
+  const text = ABOUT_CONFIG.marqueeText.trim();
+  const maskImage = "linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%)";
+
+  return (
+    <div className="about-marquee min-w-0 overflow-hidden border-y py-4 sm:py-6" style={{ borderColor: "var(--glass-border)", maskImage, WebkitMaskImage: maskImage }}>
+      <p className="sr-only">{text}</p>
+      <div aria-hidden="true" className={`space-y-2 break-words font-display font-extrabold leading-tight ${MARQUEE_FONT_CLASS}`}>
+        <p style={{ color: "transparent", WebkitTextStroke: "1px var(--theme-primary-light)" }}>{text}</p>
+        <p className="text-gradient">{text}</p>
+      </div>
+    </div>
+  );
+}
+
+function ScrollMarquee({ reducedMotion }: { reducedMotion: boolean }) {
+  return reducedMotion ? <StaticMarquee /> : <AnimatedMarquee />;
+}
+
+function scrollToAnchor(
+  event: MouseEvent<HTMLAnchorElement>,
+  id: string,
+  reducedMotion: boolean,
+) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  event.preventDefault();
+  target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+}
 
 export default function About() {
+  const reducedMotion = useReducedMotion() ?? false;
+
   return (
-    <section id="about" className="relative w-full overflow-hidden px-4 py-16 sm:px-8 sm:py-24 lg:py-16">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-40 top-10 h-[420px] w-[420px] rounded-full bg-white/[0.04] blur-[130px]"
-      />
-
-      <div className="relative z-10 mx-auto max-w-6xl">
-        {/* label */}
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
+    <section
+      id="about"
+      aria-labelledby="about-heading"
+      className="relative w-full overflow-hidden"
+      style={{ paddingTop: "clamp(1.5rem, 3vw, 2rem)", paddingBottom: "clamp(2rem, 3vw, 2.5rem)" }}
+    >
+      <style>{`
+        #about .about-content-grid {
+          row-gap: clamp(32px, 5svh, 56px);
+        }
+        #about .about-content-grid > *,
+        #about .about-content-grid .grid {
+          min-width: 0;
+        }
+        #about .about-content-grid :is(.about-statement, #about-heading, p, h2, h3, h4, a, span) {
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+        #about .about-content-grid :is(.about-status-card, .about-stat-tile, .about-journey-content),
+        #about .about-content-grid :is(.about-status-card, .about-stat-tile, .about-journey-content) :is(p, h2, h3, h4, span) {
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+        #about .about-content-grid :is(.about-statement, #about-heading, .about-stat-value, .about-journey-content h4) {
+          text-wrap: balance;
+        }
+        @media (max-width: 639px) {
+          #about .about-content-grid {
+            row-gap: clamp(20px, 3.5svh, 32px);
+          }
+        }
+      `}</style>
+      <div className="relative z-10 mx-auto min-w-0 max-w-[1500px] px-5 md:px-10">
+        <motion.p
+          initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+          whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.7, ease }}
-          className="mb-8 flex items-center gap-4 font-mono text-xs uppercase tracking-[0.3em] sm:mb-10"
+          transition={{ duration: reducedMotion ? 0 : 0.35, ease: "easeOut" }}
+          className="mb-6 flex items-center gap-4 font-mono text-xs uppercase tracking-[0.3em] text-gradient"
         >
-          <span className="text-gradient">/ 03 — About</span>
-          <span className="h-px w-16 bg-gradient-to-r from-white/40 to-transparent" />
-        </motion.div>
+          {ABOUT_CONFIG.sectionLabel}
+          <span className="h-px w-12 bg-(--glass-border)" aria-hidden="true" />
+        </motion.p>
 
-        {/* statement */}
-        <ScrollStatement />
-
-        {/* heading + paragraph | profile */}
-        <div className="mt-14 grid grid-cols-1 gap-10 sm:mt-20 lg:grid-cols-12 lg:items-center lg:gap-16">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.9, ease }}
-            className="lg:col-span-5"
-          >
-            <h3 className="font-display text-[1.625rem] font-bold text-white sm:text-3xl">
-              Code is my <span className="text-gradient">craft</span>, not just my job.
-            </h3>
-            <p className="mt-5 text-base leading-relaxed text-slate-400 sm:text-lg">
-              My problem-solving approach is rooted in clean, maintainable architecture — componentized systems
-              that scale gracefully as products grow. Every project is an opportunity to push a little further
-              on speed, accessibility, and delight.
-            </p>
-          </motion.div>
-
-          <div className="lg:col-span-7">
-            {profile.map((item, i) => (
-              <ProfileRow key={item.label} label={item.label} value={item.value} live={item.live} index={i} />
-            ))}
-            <motion.span
-              initial={{ scaleX: 0 }}
-              whileInView={{ scaleX: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 1, delay: 0.5, ease }}
-              className="block h-px w-full origin-left bg-white/15"
-            />
+        <div className="about-content-grid grid min-w-0">
+          <div className="grid min-w-0 grid-cols-12 gap-x-5 gap-y-6 lg:gap-x-8">
+            <div className="col-span-12 min-w-0 self-center lg:col-span-7">
+              {reducedMotion ? <StaticStatement /> : <RevealingStatement />}
+            </div>
+            <div className="col-span-12 min-w-0 self-center lg:col-span-5">
+              <StatusCard reducedMotion={reducedMotion} />
+            </div>
           </div>
-        </div>
 
-        <ScrollMarquee />
+          <div className="grid min-w-0 grid-cols-12 items-start gap-x-5 gap-y-10 lg:gap-x-8">
+            <div className="col-span-12 min-w-0 lg:col-span-5">
+              <h2 id="about-heading" className="font-display text-[clamp(1.75rem,3.5vw,3rem)] font-bold leading-[1.12] text-(--text-primary) max-[639px]:text-[clamp(1.4rem,6.4vw,1.9rem)]">
+                {ABOUT_CONFIG.heading.before}
+                <span className="text-gradient">{ABOUT_CONFIG.heading.accent}</span>
+                {ABOUT_CONFIG.heading.after}
+              </h2>
+              <p className="mt-4 min-w-0 text-base leading-[1.7] text-(--text-secondary) max-[639px]:text-[0.95rem]">
+                {ABOUT_CONFIG.paragraph}
+              </p>
+
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a
+                  href="#projects"
+                  onClick={(event) => scrollToAnchor(event, "projects", reducedMotion)}
+                  className="inline-flex min-h-10 items-center justify-center rounded-full border px-4 py-2 text-sm font-semibold text-(--text-primary) transition-colors hover:bg-(--theme-bg-darker) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--theme-primary-light) max-[639px]:text-[13px]"
+                  style={{ borderColor: "var(--theme-primary)" }}
+                >
+                  {ABOUT_CONFIG.actions.projects}
+                </a>
+                <a
+                  href="#contact"
+                  onClick={(event) => scrollToAnchor(event, "contact", reducedMotion)}
+                  className="inline-flex min-h-10 items-center justify-center rounded-full border px-4 py-2 text-sm font-semibold text-(--text-primary) transition-colors hover:bg-(--theme-bg-darker) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--theme-primary-light) max-[639px]:text-[13px]"
+                  style={{ borderColor: "var(--glass-border)" }}
+                >
+                  {ABOUT_CONFIG.actions.contact}
+                </a>
+                {ABOUT_CONFIG.cvUrl && (
+                  <a
+                    href={ABOUT_CONFIG.cvUrl}
+                    className="inline-flex min-h-10 items-center justify-center rounded-full border px-4 py-2 text-sm font-semibold text-(--text-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--theme-primary-light) max-[639px]:text-[13px]"
+                    style={{ borderColor: "var(--glass-border)" }}
+                  >
+                    {ABOUT_CONFIG.actions.cv}
+                  </a>
+                )}
+              </div>
+            </div>
+
+            <div className="col-span-12 min-w-0 lg:col-span-7">
+              <JourneyTimeline reducedMotion={reducedMotion} />
+            </div>
+          </div>
+
+          <StatTiles reducedMotion={reducedMotion} />
+          <ScrollMarquee reducedMotion={reducedMotion} />
+        </div>
       </div>
     </section>
   );
