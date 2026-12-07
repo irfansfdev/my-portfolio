@@ -84,7 +84,7 @@ const ROLES = [
   },
   {
     id: "super-admin",
-    name: "Super Admin",
+    name: "Admin",
     icon: ShieldCheck,
     policy: "using (has_role(auth.uid(), 'super_admin'))",
     timelineStep: 3,
@@ -549,7 +549,7 @@ export default function MarketplaceCard() {
 
   return (
     <article
-      className="relative grid min-w-0 overflow-hidden rounded-2xl border p-4 sm:p-5 lg:h-[max(540px,calc(100svh-21.25rem))] lg:min-h-[540px] lg:grid-cols-[2fr_3fr] lg:gap-6"
+      className="relative grid min-w-0 overflow-hidden rounded-2xl border p-4 sm:p-5 lg:h-full lg:min-h-[600px] lg:grid-cols-[2fr_3fr] lg:gap-6"
       style={{
         borderColor: "color-mix(in srgb, var(--theme-primary) 22%, var(--glass-border))",
         background: "linear-gradient(145deg, color-mix(in srgb, var(--theme-bg-darker) 92%, var(--theme-primary) 8%), var(--theme-bg-darkest))",
@@ -644,7 +644,7 @@ export default function MarketplaceCard() {
         </div>
 
         <div
-          className="hide-scrollbar relative -mx-1 flex snap-x gap-1 overflow-x-auto px-1 pb-1"
+          className="hide-scrollbar relative z-20 -mx-1 flex shrink-0 snap-x gap-1 overflow-x-auto px-1 pb-1"
           role="group"
           aria-label="Select marketplace role"
         >
@@ -700,7 +700,7 @@ export default function MarketplaceCard() {
           })}
         </div>
         <div
-          className="mb-2 h-px overflow-hidden rounded-full"
+          className="relative z-20 mb-2 h-px shrink-0 overflow-hidden rounded-full"
           style={{ backgroundColor: "var(--glass-border)" }}
           aria-hidden="true"
         >
@@ -717,7 +717,7 @@ export default function MarketplaceCard() {
         </div>
 
         <div
-          className="relative flex min-h-[300px] flex-1 flex-col overflow-hidden rounded-lg border lg:min-h-[220px]"
+          className="relative isolate flex min-h-[300px] flex-1 flex-col overflow-hidden rounded-lg border lg:min-h-[220px]"
           style={{
             borderColor: "var(--glass-border)",
             backgroundColor: "color-mix(in srgb, var(--theme-bg-darker) 65%, transparent)",
@@ -736,7 +736,7 @@ export default function MarketplaceCard() {
               }}
             />
           )}
-          <div className="relative min-h-0 flex-1">
+          <div className="relative z-10 min-h-0 flex-1">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={activeRole.id}

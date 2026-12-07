@@ -785,7 +785,7 @@ export default function Projects() {
 
       {desktop ? (
         <div className="mx-auto max-w-[1500px] border border-(--glass-border) bg-(--glass-bg)">
-          <div className="flex items-stretch gap-2" style={{ height: projects[active]?.id === "typing-speed-test" ? "max(760px, calc(100svh - 2.5rem))" : "var(--projects-height)" }}>
+          <div className="flex items-stretch gap-2" style={{ height: projects[active]?.id === "typing-speed-test" || projects[active]?.id === "marketplace" ? "max(760px, calc(100svh - 2.5rem))" : "var(--projects-height)" }}>
             {projects.map((project, index) => (
               <DesktopPanel
                 key={project.id}

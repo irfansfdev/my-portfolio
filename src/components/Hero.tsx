@@ -64,7 +64,7 @@ const featuredProjects = [
     accent: "#35d5e8",
     metric: "4",
     metricLabel: "ROLES",
-    items: ["Customer", "Shop Admin", "Rider", "Super Admin"],
+    items: ["Customer", "Shop Admin", "Rider", "Admin"],
     technologies: "NEXT.JS  /  SUPABASE",
     icon: ShoppingBag,
     bars: [34, 48, 42, 70, 55, 84, 68, 100],
@@ -323,28 +323,34 @@ export default function Hero() {
         <div className="hero-copy min-w-0 overflow-visible [container-type:inline-size]">
           <motion.div
             {...entrance(0)}
-            className="availability-badge mb-6 inline-flex max-w-full items-center gap-3 rounded-full border px-4 py-2 font-mono text-[clamp(9px,1.6cqi,12px)] uppercase tracking-[0.12em]"
+            className="availability-badge mb-6 inline-flex h-[50px] max-w-full items-center gap-3 rounded-2xl border px-3 py-2 font-mono text-[clamp(9px,1.6cqi,12px)] uppercase tracking-[0.12em]"
             style={{
               borderColor: "color-mix(in srgb, var(--hero-accent) 30%, transparent)",
               color: "var(--text-secondary)",
             }}
           >
-            <span className="relative flex h-2 w-2 shrink-0">
-              <motion.span
-                animate={shouldReduceMotion ? undefined : { opacity: [0.7, 0.15] }}
-                transition={{ duration: 2.4, repeat: shouldReduceMotion ? 0 : Infinity, ease: "easeInOut" }}
-                className="absolute inset-0 rounded-full border"
-                style={{ borderColor: "var(--hero-accent)" }}
-              />
-              <motion.span
-                animate={shouldReduceMotion ? undefined : { scale: [1, 1.3, 1], opacity: [1, 0.75, 1] }}
-                transition={{ duration: 2.4, repeat: shouldReduceMotion ? 0 : Infinity, ease: "easeInOut" }}
-                className="relative m-auto h-1.5 w-1.5 rounded-full"
+            <span className="relative flex h-2.5 w-2.5 shrink-0">
+              <span
+                aria-hidden="true"
+                className="absolute inline-flex h-full w-full animate-ping rounded-full bg-(--theme-primary) opacity-75 motion-reduce:animate-none"
                 style={{ backgroundColor: "var(--hero-accent)" }}
               />
+              <span
+                aria-hidden="true"
+                className="relative inline-flex h-2.5 w-2.5 rounded-full bg-(--theme-primary)"
+                style={{
+                  backgroundColor: "var(--hero-accent)",
+                  boxShadow: "0 0 8px color-mix(in srgb, var(--hero-accent) 70%, transparent)",
+                }}
+              />
             </span>
-            <span className="availability-copy min-w-0 whitespace-nowrap max-[767px]:whitespace-normal">
-              AVAILABLE FOR FREELANCE &amp; FULL-TIME · KARACHI, PAKISTAN
+            <span className="flex min-w-0 flex-col gap-1">
+              <span className="availability-copy whitespace-nowrap text-[10px] font-bold tracking-[0.15em] max-[767px]:whitespace-normal sm:text-[11px]">
+                AVAILABLE FOR FREELANCE &amp; FULL-TIME
+              </span>
+              <span className="font-mono text-[9px] tracking-[0.14em] text-(--text-muted)">
+                KARACHI, PAKISTAN
+              </span>
             </span>
           </motion.div>
 
@@ -475,7 +481,7 @@ export default function Hero() {
 
         #home .availability-badge {
           background: color-mix(in srgb, var(--theme-bg-darker) 72%, transparent);
-          box-shadow: inset 0 1px rgba(255,255,255,.035), 0 8px 24px rgba(0,0,0,.12);
+          box-shadow: inset 0 1px color-mix(in srgb, var(--text-white) 4%, transparent), 0 8px 24px color-mix(in srgb, var(--theme-bg-darkest) 12%, transparent);
           backdrop-filter: blur(12px);
           -webkit-backdrop-filter: blur(12px);
         }
@@ -548,6 +554,7 @@ export default function Hero() {
 
         @media (min-width: 1024px) {
           #home .hero-layout {
+            top: 32px;
             grid-template-areas: "copy visual" "social visual";
             grid-template-columns: minmax(0, 1.08fr) minmax(420px, 0.92fr);
             grid-template-rows: auto auto;
@@ -562,6 +569,7 @@ export default function Hero() {
           #home .orbit-stack {
             grid-area: visual;
             grid-row: 1 / span 2;
+            align-self: start;
           }
 
           #home .hero-social {

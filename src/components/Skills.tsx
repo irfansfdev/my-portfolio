@@ -270,7 +270,7 @@ export default function Skills() {
     : [];
 
   return (
-    <section id="skills" className="relative overflow-hidden pt-5 pb-8 sm:pt-6 sm:pb-10 md:pt-6 md:pb-10 lg:pt-6 lg:pb-10">
+    <section id="skills" className="relative overflow-hidden pt-[30px] pb-8 sm:pt-[34px] sm:pb-10 md:pb-10 lg:pb-10">
       <div className="mx-auto max-w-[1500px] px-5 md:px-10">
         <div className="mb-8 max-w-3xl md:mb-16">
           <div className="font-mono text-xs uppercase tracking-[0.3em] text-(--theme-primary)">/ 02 — Toolkit</div>
