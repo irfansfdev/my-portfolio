@@ -14,7 +14,7 @@ import { Check, Code2, MapPin, Sparkles } from "lucide-react";
 import { PROJECT_COUNT } from "./Projects";
 
 const ABOUT_CONFIG = {
-  sectionLabel: "/ 02 — ABOUT",
+  sectionLabel: "/ 03 — ABOUT",
   statement: [
     { text: "I'm a full stack developer who builds complete products, from the database to the last pixel. I care about fast, clean code and interfaces that feel effortless, where " },
     { text: "performance", accent: true },
@@ -542,8 +542,8 @@ export default function About() {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="relative w-full overflow-hidden"
-      style={{ paddingTop: "clamp(1.5rem, 3vw, 2rem)", paddingBottom: "clamp(2rem, 3vw, 2.5rem)" }}
+      className="relative w-full overflow-hidden pt-5 md:pt-20"
+      style={{ paddingBottom: "clamp(2rem, 3vw, 2.5rem)" }}
     >
       <style>{`
         #about .about-content-grid {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import CustomCursor from "./components/CustomCursor";
 import NoiseOverlay from "./components/NoiseOverlay";
@@ -11,13 +11,28 @@ import Experience from "./components/Experience";
 import Projects from "./components/Projects";
 import Contact from "./components/Contact";
 
+const sectionTitles: Record<string, string> = {
+  home: "Home",
+  skills: "Skills",
+  about: "About",
+  experience: "Experience",
+  projects: "Work",
+  contact: "Contact",
+};
+
 export default function App() {
   const [commandOpen, setCommandOpen] = useState(false);
+  const [sectionFlash, setSectionFlash] = useState<{ id: string; label: string; key: number } | null>(null);
   const [theme, setTheme] = useState(() => {
     const savedTheme = localStorage.getItem("portfolio-theme");
     return savedTheme === "light" ? "cyberpunk" : savedTheme || "cyberpunk";
   });
   const [triggerPulse, setTriggerPulse] = useState(false);
+  const flashKey = useRef(0);
+  const flashTimeout = useRef<number | null>(null);
+  const revealTimeout = useRef<number | null>(null);
+  const revealSection = useRef<HTMLElement | null>(null);
+  const revealItems = useRef<HTMLElement[]>([]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -42,6 +57,77 @@ export default function App() {
     return () => clearTimeout(t);
   }, [theme]);
 
+  useEffect(() => {
+    const clearReveal = () => {
+      if (revealTimeout.current !== null) window.clearTimeout(revealTimeout.current);
+      revealSection.current?.classList.remove("in");
+      revealItems.current.forEach((item) => {
+        item.classList.remove("rv");
+        item.style.removeProperty("--section-reveal-delay");
+      });
+      revealTimeout.current = null;
+      revealSection.current = null;
+      revealItems.current = [];
+    };
+
+    const onSectionLinkClick = (event: MouseEvent) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>('a[data-section-link][href^="#"]');
+      if (!link) return;
+
+      const id = link.hash.slice(1);
+      const label = sectionTitles[id];
+      const section = document.getElementById(id);
+      if (!label || !(section instanceof HTMLElement)) return;
+
+      event.preventDefault();
+      clearReveal();
+      if (flashTimeout.current !== null) window.clearTimeout(flashTimeout.current);
+
+      if (window.location.hash !== link.hash) {
+        window.history.pushState(null, "", link.hash);
+      }
+      section.scrollIntoView({ behavior: "instant", block: "start" });
+
+      const key = ++flashKey.current;
+      setSectionFlash({ id, label, key });
+      flashTimeout.current = window.setTimeout(() => {
+        if (revealSection.current === section) section.classList.add("in");
+        setSectionFlash((current) => current?.key === key ? null : current);
+        flashTimeout.current = null;
+      }, 420);
+
+      const contentRoots = Array.from(section.children).filter((child): child is HTMLElement => {
+        if (!(child instanceof HTMLElement) || child.tagName === "STYLE") return false;
+        const position = window.getComputedStyle(child).position;
+        return position !== "absolute" && position !== "fixed";
+      });
+      if (contentRoots.length === 0) return;
+
+      const directChildren = (root: HTMLElement) => Array.from(root.children).filter((child): child is HTMLElement => {
+        if (!(child instanceof HTMLElement) || child.tagName === "STYLE") return false;
+        const position = window.getComputedStyle(child).position;
+        return position !== "absolute" && position !== "fixed";
+      });
+      revealItems.current = contentRoots.length > 1 ? contentRoots : directChildren(contentRoots[0]);
+      if (revealItems.current.length === 0) revealItems.current = contentRoots;
+      revealItems.current.forEach((item, index) => {
+        item.style.setProperty("--section-reveal-delay", `${index * 90}ms`);
+        item.classList.add("rv");
+      });
+      revealSection.current = section;
+      revealTimeout.current = window.setTimeout(clearReveal, 2200);
+    };
+
+    document.addEventListener("click", onSectionLinkClick, true);
+    return () => {
+      document.removeEventListener("click", onSectionLinkClick, true);
+      clearReveal();
+      if (flashTimeout.current !== null) window.clearTimeout(flashTimeout.current);
+    };
+  }, []);
+
   return (
     /* YAHAN FIX KIYA HAI: max-w-[100vw] aur overflow-x-clip add kiya hai taake screen hile nahi aur sticky scroll work kare */
     <div className="relative min-h-screen w-full max-w-[100vw] overflow-x-clip bg-[var(--bg)] transition-colors duration-300">
@@ -55,6 +141,44 @@ export default function App() {
             transition={{ duration: 0.8, ease: "easeOut" }}
             className="pointer-events-none fixed inset-0 z-[100] bg-[radial-gradient(circle,var(--theme-primary)_0%,transparent_70%)]"
           />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {sectionFlash && (
+          <motion.div
+            key={sectionFlash.key}
+            role="status"
+            aria-label={`Opening ${sectionFlash.label}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="pointer-events-none fixed inset-0 z-[110] grid place-items-center overflow-hidden"
+            style={{ backgroundColor: "var(--bg)" }}
+          >
+            <motion.div
+              aria-hidden="true"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: [0, 0.85, 0.25] }}
+              transition={{ duration: 0.72, times: [0, 0.16, 1], ease: "easeOut" }}
+              className="absolute inset-0"
+              style={{ background: "radial-gradient(circle at center, color-mix(in srgb, var(--theme-primary) 45%, transparent), transparent 65%)" }}
+            />
+            <motion.div
+              initial={{ opacity: 0, y: 18, scale: 0.94, filter: "blur(10px)" }}
+              animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -8, filter: "blur(6px)" }}
+              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+              className="relative text-center"
+            >
+              <p className="font-mono text-[10px] uppercase tracking-[0.4em] text-(--theme-primary-light) sm:text-xs">
+                Section / {sectionFlash.id}
+              </p>
+              <h2 className="font-display mt-3 text-5xl font-extrabold uppercase tracking-tight text-white sm:text-7xl">
+                {sectionFlash.label}
+              </h2>
+            </motion.div>
+          </motion.div>
         )}
       </AnimatePresence>
 

@@ -1,60 +1,85 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+
+const trailRates = [0.2, 0.13, 0.085];
+const hotSelector = "a, button, input, textarea, [data-cursor-hover], .rack, .stat, .portrait, .monitor, .msk .it";
 
 export default function CustomCursor() {
-  const [isPointer, setIsPointer] = useState(false);
   const [hidden, setHidden] = useState(true);
-  const mouseX = useMotionValue(-100);
-  const mouseY = useMotionValue(-100);
-
-  const ringX = useSpring(mouseX, { damping: 25, stiffness: 250, mass: 0.5 });
-  const ringY = useSpring(mouseY, { damping: 25, stiffness: 250, mass: 0.5 });
-
-  const raf = useRef<number | undefined>(undefined);
-  const hasMoved = useRef(false);
+  const dotRef = useRef<HTMLDivElement>(null);
+  const trailRefs = useRef<Array<HTMLDivElement | null>>([]);
 
   useEffect(() => {
-    const move = (e: MouseEvent) => {
-      if (!hasMoved.current) {
-        ringX.jump(e.clientX);
-        ringY.jump(e.clientY);
-        hasMoved.current = true;
-      }
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
+    let dotX = mouseX;
+    let dotY = mouseY;
+    const trailPositions = trailRates.map(() => ({ x: mouseX, y: mouseY }));
+    let animationFrame = 0;
+
+    const updateHotState = (target: EventTarget | null) => {
+      const hot = target instanceof Element && target.closest(hotSelector) !== null;
+      dotRef.current?.classList.toggle("hot", hot);
+      trailRefs.current[0]?.classList.toggle("hot", hot);
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      mouseX = event.clientX;
+      mouseY = event.clientY;
       setHidden(false);
-      mouseX.set(e.clientX);
-      mouseY.set(e.clientY);
-      const target = e.target as HTMLElement;
-      setIsPointer(!!target.closest("a, button, [data-cursor-hover], input, textarea"));
+      updateHotState(event.target);
     };
-    const leave = () => setHidden(true);
-    window.addEventListener("mousemove", move);
-    document.addEventListener("mouseleave", leave);
+
+    const onPointerOver = (event: PointerEvent) => updateHotState(event.target);
+    const onPointerLeave = () => setHidden(true);
+
+    const animate = () => {
+      dotX += (mouseX - dotX) * 0.35;
+      dotY += (mouseY - dotY) * 0.35;
+      if (dotRef.current) {
+        const scale = dotRef.current.classList.contains("hot") ? 0.45 : 1;
+        dotRef.current.style.transform = `translate3d(${dotX}px, ${dotY}px, 0) translate(-50%, -50%) scale(${scale})`;
+      }
+
+      trailPositions.forEach((position, index) => {
+        position.x += (mouseX - position.x) * trailRates[index];
+        position.y += (mouseY - position.y) * trailRates[index];
+        const trail = trailRefs.current[index];
+        if (trail) {
+          trail.style.transform = `translate3d(${position.x}px, ${position.y}px, 0) translate(-50%, -50%)`;
+        }
+      });
+
+      animationFrame = window.requestAnimationFrame(animate);
+    };
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.addEventListener("pointerover", onPointerOver);
+    document.addEventListener("mouseleave", onPointerLeave);
+    animationFrame = window.requestAnimationFrame(animate);
+
     return () => {
-      window.removeEventListener("mousemove", move);
-      document.removeEventListener("mouseleave", leave);
-      if (raf.current) cancelAnimationFrame(raf.current);
+      window.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("pointerover", onPointerOver);
+      document.removeEventListener("mouseleave", onPointerLeave);
+      window.cancelAnimationFrame(animationFrame);
     };
-  }, [mouseX, mouseY, ringX, ringY]);
+  }, []);
 
   return (
-    <div className={`pointer-events-none fixed inset-0 z-[100] hidden md:block ${hidden ? "opacity-0" : "opacity-100"} transition-opacity duration-300`}>
-      <motion.div
-        className="cursor-dot fixed top-0 left-0 h-1.5 w-1.5 rounded-full bg-cyan-400"
-        style={{ x: mouseX, y: mouseY, translateX: "-50%", translateY: "-50%" }}
-      />
-      <motion.div
-        className="cursor-ring fixed top-0 left-0 rounded-full border border-cyan-300/60"
-        style={{
-          x: ringX,
-          y: ringY,
-          translateX: "-50%",
-          translateY: "-50%",
-          width: isPointer ? 56 : 32,
-          height: isPointer ? 56 : 32,
-          backgroundColor: isPointer ? "var(--cursor-hover-bg)" : "transparent",
-          transition: "width .25s ease, height .25s ease, background-color .25s ease",
-        }}
-      />
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none fixed inset-0 z-[100] hidden md:block ${hidden ? "opacity-0" : "opacity-100"} transition-opacity duration-300`}
+    >
+      <div ref={dotRef} className="cursor-dot" />
+      {trailRates.map((_, index) => (
+        <div
+          key={index}
+          ref={(element) => {
+            trailRefs.current[index] = element;
+          }}
+          className={`cursor-trail cursor-trail-${index + 1}`}
+        />
+      ))}
     </div>
   );
 }

@@ -78,7 +78,7 @@ export default function Navbar({
         <div className="glass flex items-center justify-between rounded-full px-3 py-2 shadow-lg shadow-black/30 sm:px-6 sm:py-2.5">
 
           {/* YAHAN FIX KIYA HAI: Logo par shrink-0 lagaya hai */}
-          <a href="#home" data-cursor-hover className="shrink-0 font-display text-lg font-bold tracking-tight text-white">
+          <a href="#home" data-section-link data-cursor-hover className="shrink-0 font-display text-lg font-bold tracking-tight text-white">
             MI<span className="text-cyan-400">.</span>
           </a>
 
@@ -87,6 +87,7 @@ export default function Navbar({
               <a
                 key={l.id}
                 href={`#${l.id}`}
+                data-section-link
                 data-cursor-hover
                 className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider transition-colors ${active === l.id ? "text-slate-950" : "text-slate-300 hover:text-white"
                   }`}

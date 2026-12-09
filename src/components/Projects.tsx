@@ -767,10 +767,10 @@ export default function Projects() {
   useEffect(() => () => clearHoverTimer(), []);
 
   return (
-    <section id="projects" style={projectsSectionStyle} className="relative w-full px-6 pt-6 pb-8 sm:px-8 sm:pt-6 sm:pb-10 md:px-12 lg:px-14 lg:pt-6 lg:pb-10" onKeyDownCapture={handleEscape}>
+    <section id="projects" style={projectsSectionStyle} className="relative w-full px-6 pt-5 pb-8 sm:px-8 md:px-12 md:pt-20 md:pb-10 lg:px-14 lg:pb-10" onKeyDownCapture={handleEscape}>
       <div className="mx-auto mb-9 flex max-w-[1500px] flex-col gap-5 sm:mb-12 md:flex-row md:items-end md:justify-between">
         <div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-(--theme-primary-light) sm:text-xs">/ 07 — Selected Work</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-(--theme-primary-light) sm:text-xs">/ 05 — Selected Work</span>
           <h2 className="section-heading">
             Projects you can <span className="text-gradient">touch.</span>
           </h2>
