@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-const trailRates = [0.2, 0.13, 0.085];
+const trailRates = [0.2, 0.16, 0.12];
 const hotSelector = "a, button, input, textarea, [data-cursor-hover], .rack, .stat, .portrait, .monitor, .msk .it";
 
 export default function CustomCursor() {

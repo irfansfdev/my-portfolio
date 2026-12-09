@@ -43,24 +43,25 @@
 }
 
 [data-theme="emerald"] {
+  --theme-success: #00ff87;
   --bg: #080c0a;
   --theme-bg-darkest: #030605;
   --theme-bg-darker: #0b100d;
   --theme-bg-dark: #151b17;
-  --theme-primary: #10b981;
-  --theme-primary-light: #34d399;
-  --theme-primary-dark: #059669;
-  --theme-secondary: #14b8a6;
-  --theme-secondary-light: #2dd4bf;
-  --theme-secondary-dark: #0d9488;
+  --theme-primary: #00ff87;
+  --theme-primary-light: #00ff87;
+  --theme-primary-dark: #00cc6c;
+  --theme-secondary: #00d978;
+  --theme-secondary-light: #4dffa6;
+  --theme-secondary-dark: #00ad60;
   --text-white: #ffffff;
-  --text-primary: #f0fdf4;
-  --text-secondary: #a7f3d0;
-  --text-tertiary: #6ee7b7;
-  --text-muted: #34d399;
+  --text-primary: #f4f7f5;
+  --text-secondary: #c6d0ca;
+  --text-tertiary: #91a098;
+  --text-muted: #6b7971;
   --glass-bg: rgba(13, 17, 14, 0.5);
-  --glass-border: rgba(16, 185, 129, 0.15);
-  --cursor-hover-bg: rgba(20, 184, 166, 0.15);
+  --glass-border: rgba(0, 255, 135, 0.15);
+  --cursor-hover-bg: rgba(0, 255, 135, 0.15);
 }
 
 [data-theme="sunset"] {
