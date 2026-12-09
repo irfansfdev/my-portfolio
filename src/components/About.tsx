@@ -91,7 +91,107 @@ const statementWords = ABOUT_CONFIG.statement.flatMap((segment) =>
     .map((text) => ({ text, accent: "accent" in segment && segment.accent })),
 );
 const MARQUEE_FONT_CLASS =
-  "text-[clamp(1.5rem,7.5vw,8rem)] max-[639px]:text-[clamp(2.25rem,11vw,3.25rem)]";
+  "text-[clamp(2rem,4.2vw,4rem)] max-[639px]:text-[clamp(1.5rem,7vw,2.5rem)]";
+const MARQUEE_ITEMS = [
+  { text: "FULL STACK DEVELOPER" },
+  { text: "UI ENGINEER", accent: true },
+  { text: "PROBLEM SOLVER" },
+] as const;
+
+function MarqueeSequence({ row }: { row: "outline" | "fill" }) {
+  return (
+    <span className={`about-marquee-sequence about-marquee-sequence-${row}`} aria-hidden="true">
+      {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, index) => (
+        <span className="about-marquee-group" key={`${item.text}-${index}`}>
+          <span className={`about-marquee-item ${item.accent ? "about-marquee-item-accent" : ""}`}>
+            {item.text}
+          </span>
+          <span className="about-marquee-separator" aria-hidden="true">◆</span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function MarqueeStyleRules() {
+  return (
+    <style>{`
+      @keyframes about-marquee-forward {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+      }
+      @keyframes about-marquee-backward {
+        from { transform: translateX(-50%); }
+        to { transform: translateX(0); }
+      }
+      #about .about-marquee-track {
+        animation-timing-function: linear;
+        animation-iteration-count: infinite;
+        will-change: transform;
+      }
+      #about .about-marquee-forward { animation-name: about-marquee-forward; }
+      #about .about-marquee-backward { animation-name: about-marquee-backward; }
+      #about .about-marquee-sequence {
+        display: flex;
+        align-items: center;
+      }
+      #about .about-marquee-group {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+      }
+      #about .about-marquee-item {
+        cursor: default;
+        transition:
+          color 0.3s cubic-bezier(0.76, 0, 0.24, 1),
+          -webkit-text-stroke-color 0.3s cubic-bezier(0.76, 0, 0.24, 1);
+      }
+      #about .about-marquee-sequence-outline .about-marquee-item {
+        color: transparent;
+        -webkit-text-stroke: 1px var(--theme-primary-light);
+      }
+      #about .about-marquee-sequence-outline .about-marquee-item-accent {
+        color: var(--theme-primary-light);
+        -webkit-text-stroke: 0;
+      }
+      #about .about-marquee-sequence-fill .about-marquee-item {
+        color: #080b09;
+      }
+      #about .about-marquee-sequence-fill .about-marquee-item:not(.about-marquee-item-accent) {
+        -webkit-text-stroke: 1px var(--theme-primary-light);
+      }
+      #about .about-marquee-sequence-fill .about-marquee-item-accent {
+        color: var(--theme-primary-light);
+      }
+      #about .about-marquee-track {
+        --about-marquee-duration: 50s;
+        animation-duration: var(--about-marquee-duration);
+      }
+      #about .about-marquee-separator {
+        margin: 0 0.48em;
+        color: var(--theme-primary-light);
+        font-size: 0.23em;
+        -webkit-text-stroke: 0;
+      }
+      #about .about-marquee-item:hover,
+      #about .about-marquee-item:focus-visible {
+        color: #fff;
+        -webkit-text-stroke-color: #fff;
+      }
+      #about .about-marquee:hover .about-marquee-track,
+      #about .about-marquee:focus-within .about-marquee-track {
+        animation-play-state: paused;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #about .about-marquee-track {
+          animation: none;
+          transform: none;
+          will-change: auto;
+        }
+      }
+    `}</style>
+  );
+}
 
 function RevealedWord({
   text,
@@ -451,55 +551,20 @@ function AnimatedMarquee() {
   return (
     <div role="region" className="about-marquee min-w-0 overflow-hidden border-y py-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--theme-primary-light) sm:py-6" style={{ borderColor: "var(--glass-border)", maskImage, WebkitMaskImage: maskImage }} tabIndex={0} aria-label={ABOUT_CONFIG.accessibility.marquee}>
       <p className="sr-only">{ABOUT_CONFIG.marqueeText}</p>
-      <style>{`
-        @keyframes about-marquee-forward {
-          from { transform: translateX(0); }
-          to { transform: translateX(-50%); }
-        }
-        @keyframes about-marquee-backward {
-          from { transform: translateX(-50%); }
-          to { transform: translateX(0); }
-        }
-        #about .about-marquee-track {
-          animation-timing-function: linear;
-          animation-iteration-count: infinite;
-          will-change: transform;
-        }
-        #about .about-marquee-forward { animation-name: about-marquee-forward; animation-duration: 45s; }
-        #about .about-marquee-backward { animation-name: about-marquee-backward; animation-duration: 50s; }
-        #about .about-marquee:hover .about-marquee-track,
-        #about .about-marquee:focus-within .about-marquee-track {
-          animation-play-state: paused;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          #about .about-marquee-track {
-            animation: none;
-            transform: none;
-            will-change: auto;
-          }
-        }
-      `}</style>
+      <MarqueeStyleRules />
       <div
         aria-hidden="true"
-        className="about-marquee-track about-marquee-forward flex w-max whitespace-nowrap"
+        className={`about-marquee-track about-marquee-forward flex w-max whitespace-nowrap ${MARQUEE_FONT_CLASS} font-display font-extrabold leading-none`}
       >
-        <span className={`font-display font-extrabold leading-none ${MARQUEE_FONT_CLASS}`} style={{ color: "transparent", WebkitTextStroke: "1px var(--theme-primary-light)" }}>
-          {ABOUT_CONFIG.marqueeText}
-        </span>
-        <span className={`font-display font-extrabold leading-none ${MARQUEE_FONT_CLASS}`} style={{ color: "transparent", WebkitTextStroke: "1px var(--theme-primary-light)" }}>
-          {ABOUT_CONFIG.marqueeText}
-        </span>
+        <MarqueeSequence row="outline" />
+        <MarqueeSequence row="outline" />
       </div>
       <div
         aria-hidden="true"
-        className="about-marquee-track about-marquee-backward mt-2 flex w-max whitespace-nowrap sm:mt-4"
+        className={`about-marquee-track about-marquee-backward mt-1 flex w-max whitespace-nowrap sm:mt-3 ${MARQUEE_FONT_CLASS} font-display font-extrabold leading-none`}
       >
-        <span className={`font-display text-gradient font-extrabold leading-none ${MARQUEE_FONT_CLASS}`}>
-          {ABOUT_CONFIG.marqueeText}
-        </span>
-        <span className={`font-display text-gradient font-extrabold leading-none ${MARQUEE_FONT_CLASS}`}>
-          {ABOUT_CONFIG.marqueeText}
-        </span>
+        <MarqueeSequence row="fill" />
+        <MarqueeSequence row="fill" />
       </div>
     </div>
   );
@@ -512,9 +577,10 @@ function StaticMarquee() {
   return (
     <div className="about-marquee min-w-0 overflow-hidden border-y py-4 sm:py-6" style={{ borderColor: "var(--glass-border)", maskImage, WebkitMaskImage: maskImage }}>
       <p className="sr-only">{text}</p>
-      <div aria-hidden="true" className={`space-y-2 break-words font-display font-extrabold leading-tight ${MARQUEE_FONT_CLASS}`}>
-        <p style={{ color: "transparent", WebkitTextStroke: "1px var(--theme-primary-light)" }}>{text}</p>
-        <p className="text-gradient">{text}</p>
+      <MarqueeStyleRules />
+      <div aria-hidden="true" className={`space-y-1 break-words font-display font-extrabold leading-none ${MARQUEE_FONT_CLASS}`}>
+        <div className="about-marquee-static-row about-marquee-sequence-outline"><MarqueeSequence row="outline" /></div>
+        <div className="about-marquee-static-row about-marquee-sequence-fill"><MarqueeSequence row="fill" /></div>
       </div>
     </div>
   );
