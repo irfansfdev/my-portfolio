@@ -150,18 +150,9 @@ function MarqueeStyleRules() {
         color: transparent;
         -webkit-text-stroke: 1px var(--theme-primary-light);
       }
-      #about .about-marquee-sequence-outline .about-marquee-item-accent {
-        color: var(--theme-primary-light);
-        -webkit-text-stroke: 0;
-      }
       #about .about-marquee-sequence-fill .about-marquee-item {
-        color: #080b09;
-      }
-      #about .about-marquee-sequence-fill .about-marquee-item:not(.about-marquee-item-accent) {
-        -webkit-text-stroke: 1px var(--theme-primary-light);
-      }
-      #about .about-marquee-sequence-fill .about-marquee-item-accent {
-        color: var(--theme-primary-light);
+        color: var(--theme-primary);
+        -webkit-text-stroke: 0;
       }
       #about .about-marquee-track {
         --about-marquee-duration: 50s;
@@ -169,14 +160,32 @@ function MarqueeStyleRules() {
       }
       #about .about-marquee-separator {
         margin: 0 0.48em;
-        color: var(--theme-primary-light);
         font-size: 0.23em;
         -webkit-text-stroke: 0;
       }
-      #about .about-marquee-item:hover,
-      #about .about-marquee-item:focus-visible {
-        color: #fff;
-        -webkit-text-stroke-color: #fff;
+      #about .about-marquee-sequence-outline .about-marquee-separator {
+        color: var(--theme-primary-light);
+      }
+      #about .about-marquee-sequence-fill .about-marquee-separator {
+        color: var(--theme-primary);
+      }
+      #about .about-marquee-sequence-outline .about-marquee-item:hover,
+      #about .about-marquee-sequence-outline .about-marquee-item:focus-visible {
+        color: var(--theme-primary);
+        -webkit-text-stroke: 0;
+      }
+      #about .about-marquee-sequence-fill .about-marquee-item:hover,
+      #about .about-marquee-sequence-fill .about-marquee-item:focus-visible {
+        color: transparent;
+        -webkit-text-stroke: 1px var(--theme-primary-light);
+      }
+      #about .about-marquee-sequence-outline:has(.about-marquee-item:hover) .about-marquee-separator,
+      #about .about-marquee-sequence-outline:has(.about-marquee-item:focus-visible) .about-marquee-separator {
+        color: var(--theme-primary);
+      }
+      #about .about-marquee-sequence-fill:has(.about-marquee-item:hover) .about-marquee-separator,
+      #about .about-marquee-sequence-fill:has(.about-marquee-item:focus-visible) .about-marquee-separator {
+        color: var(--theme-primary-light);
       }
       #about .about-marquee:hover .about-marquee-track,
       #about .about-marquee:focus-within .about-marquee-track {
