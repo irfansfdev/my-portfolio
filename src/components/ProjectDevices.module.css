@@ -1,0 +1,333 @@
+.devices {
+  --device-chrome-height: 40px;
+  --stage-padding: 16px;
+  --phone-side-bezel: 4px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  padding: var(--stage-padding);
+  container-type: size;
+}
+
+.deviceGroup {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  min-width: 0;
+  min-height: 0;
+  animation: deviceReveal calc(var(--dur-slow) * var(--motion-scale)) var(--ease-main) both;
+}
+
+.desktopDevice {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  display: grid;
+  grid-template-rows: var(--device-chrome-height) minmax(0, 1fr);
+  box-sizing: border-box;
+  overflow: visible;
+  border: 1px solid var(--border);
+  border-radius: clamp(calc(var(--radius-sm) * 0.6), 2cqi, var(--radius-md));
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-device);
+}
+
+.desktopDevice[data-openable="true"] {
+  cursor: pointer;
+}
+
+.desktopDevice[data-openable="true"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.browserBar {
+  display: flex;
+  min-width: 0;
+  height: var(--device-chrome-height);
+  min-height: var(--device-chrome-height);
+  box-sizing: border-box;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  border-radius:
+    clamp(calc(var(--radius-sm) * 0.6), 2cqi, var(--radius-md))
+    clamp(calc(var(--radius-sm) * 0.6), 2cqi, var(--radius-md))
+    0 0;
+  padding: 0 12px;
+  background: var(--bg-subtle);
+}
+
+.browserDots {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 5px;
+}
+
+.browserDots i {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  opacity: 0.72;
+}
+
+.address {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 4px 10px;
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.desktopScreen {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius:
+    0 0
+    clamp(calc(var(--radius-sm) * 0.6), 2cqi, var(--radius-md))
+    clamp(calc(var(--radius-sm) * 0.6), 2cqi, var(--radius-md));
+  background: var(--bg-subtle);
+}
+
+.desktopScreen[data-long-screenshot="true"] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.screenshot {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  opacity: 0;
+  transition: opacity calc(var(--dur-base) * var(--motion-scale)) var(--ease-main);
+}
+
+.loaded {
+  opacity: 1;
+}
+
+.skeleton {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6%;
+  padding: 6%;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent-glow) 38%, var(--bg-subtle)), var(--bg-subtle));
+  opacity: 1;
+  transition: opacity calc(var(--dur-base) * var(--motion-scale)) var(--ease-main);
+}
+
+.skeleton[data-loaded="true"] {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.skeletonNav {
+  display: flex;
+  min-height: 0;
+  flex: 0 0 12%;
+  align-items: center;
+  gap: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 3%;
+  background: var(--bg-elevated);
+}
+
+.skeletonNav i {
+  width: 8%;
+  height: 24%;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+}
+
+.skeletonHero {
+  display: flex;
+  min-height: 0;
+  flex: 0 0 43%;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: clamp(calc(var(--radius-sm) * 0.6), 2cqi, var(--radius-md));
+  padding: 5%;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-glow) 46%, var(--bg-elevated)), var(--bg-elevated));
+}
+
+.skeletonHero i {
+  height: 8%;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+}
+
+.skeletonHero i:first-child {
+  width: 62%;
+}
+
+.skeletonHero i:last-child {
+  width: 40%;
+  height: 6%;
+}
+
+.skeletonCards {
+  display: grid;
+  min-height: 0;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s1);
+}
+
+.skeletonCards i {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: clamp(calc(var(--radius-sm) * 0.5), 1.5cqi, var(--radius-sm));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-glow) 30%, var(--bg-elevated)), var(--bg-elevated));
+}
+
+.skeletonLabel {
+  position: absolute;
+  right: var(--s1);
+  bottom: var(--s1);
+  color: var(--fg-subtle);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1;
+}
+
+.skeletonPhone {
+  gap: 4%;
+  padding: 5%;
+}
+
+.skeletonPhone .skeletonNav {
+  flex-basis: 10%;
+}
+
+.skeletonPhone .skeletonHero {
+  flex-basis: 31%;
+  padding: 6%;
+}
+
+.skeletonPhone .skeletonCards {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.phoneOverlay {
+  position: absolute;
+  z-index: 2;
+}
+
+.phoneDevice {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  grid-template-rows: 4% minmax(0, 1fr) 4px;
+  container-type: size;
+  border: 1px solid var(--border);
+  border-radius: clamp(calc(var(--radius-sm) * 0.6), 2cqi, var(--radius-md));
+  padding: 0;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-device);
+}
+
+.phoneIsland {
+  width: 28%;
+  height: 4px;
+  grid-row: 1;
+  align-self: center;
+  justify-self: center;
+  border-radius: var(--radius-pill);
+  background: var(--fg-subtle);
+}
+
+.phoneScreen {
+  position: relative;
+  grid-row: 2;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  margin-inline: var(--phone-side-bezel, 4px);
+  border-radius: clamp(calc(var(--radius-sm) * 0.5), 1.5cqi, var(--radius-sm));
+  background: var(--bg-subtle);
+}
+
+.phoneBottomBezel {
+  grid-row: 3;
+  margin-inline: var(--phone-side-bezel, 4px);
+}
+
+.devices[data-motion-disabled="true"] .screenshot,
+.devices[data-motion-disabled="true"] .skeleton,
+.devices[data-motion-disabled="true"] .desktopDevice,
+.devices[data-motion-disabled="true"] .phoneDevice {
+  transition: none;
+}
+
+.devices[data-motion-disabled="true"] .deviceGroup {
+  animation: none;
+}
+
+@keyframes deviceReveal {
+  from {
+    opacity: 0;
+    transform: translateY(var(--s2));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .devices[data-presentation="card"] {
+    display: block;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    padding: 0;
+    container-type: normal;
+  }
+
+  .devices[data-presentation="card"] .deviceGroup {
+    margin-inline: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .devices .desktopDevice,
+  .devices .phoneDevice,
+  .devices .screenshot,
+  .devices .skeleton,
+  .devices .deviceGroup {
+    animation: none;
+    transition: none;
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "marketplace": [
+    {
+      "src": "/Pictures/babul%20desktop.png",
+      "width": 2100,
+      "height": 1536,
+      "device": "desktop"
+    },
+    {
+      "src": "/Pictures/babul%20mobile.png",
+      "width": 798,
+      "height": 1688,
+      "device": "mobile"
+    }
+  ],
+  "ai-construction-agent": [
+    {
+      "src": "/Pictures/Construction_%20mobile.png",
+      "width": 780,
+      "height": 1688,
+      "device": "mobile"
+    },
+    {
+      "src": "/Pictures/Construction_Desktop.png",
+      "width": 2048,
+      "height": 1536,
+      "device": "desktop"
+    }
+  ],
+  "chickbite": [
+    {
+      "src": "/Pictures/food%20desktop.webp",
+      "width": 3000,
+      "height": 2250,
+      "device": "desktop"
+    },
+    {
+      "src": "/Pictures/food%20mobile.webp",
+      "width": 780,
+      "height": 1688,
+      "device": "mobile"
+    }
+  ],
+  "education": [
+    {
+      "src": "/Pictures/global%201.webp",
+      "width": 780,
+      "height": 1688,
+      "device": "mobile"
+    },
+    {
+      "src": "/Pictures/global%202.webp",
+      "width": 780,
+      "height": 1688,
+      "device": "mobile"
+    },
+    {
+      "src": "/Pictures/global%203.webp",
+      "width": 780,
+      "height": 1688,
+      "device": "mobile"
+    }
+  ],
+  "hospital": [
+    {
+      "src": "/Pictures/irfan-hospital-management-system.vercel.app_admin_doctors.png",
+      "width": 780,
+      "height": 1688,
+      "device": "mobile"
+    },
+    {
+      "src": "/Pictures/irfan-hospital-management-system.vercel.app_admin.png",
+      "width": 2048,
+      "height": 1536,
+      "device": "desktop"
+    }
+  ],
+  "php-store": [
+    {
+      "src": "/Pictures/irfan-php-domain.infy.click_index.php-desktop.webp",
+      "width": 2048,
+      "height": 1536,
+      "device": "desktop"
+    },
+    {
+      "src": "/Pictures/irfan-php-domain.infy.click_index.php.png",
+      "width": 780,
+      "height": 1688,
+      "device": "mobile"
+    }
+  ],
+  "cinebook": [
+    {
+      "src": "/Pictures/theaterreservation.free.je_movies_mobile.png",
+      "width": 780,
+      "height": 1648,
+      "device": "mobile"
+    },
+    {
+      "src": "/Pictures/theaterreservation.free.je_movies.webp",
+      "width": 2048,
+      "height": 1536,
+      "device": "desktop"
+    }
+  ],
+  "typing-speed-test": [
+    {
+      "src": "/Pictures/typing-speed-test-muhammad-irfan1.vercel.app_.png",
+      "width": 780,
+      "height": 1688,
+      "device": "mobile"
+    },
+    {
+      "src": "/Pictures/typing-speed-test-muhammad-irfan1.vercel.app_desktop.png",
+      "width": 2048,
+      "height": 1536,
+      "device": "desktop"
+    }
+  ]
+}

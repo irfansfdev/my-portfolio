@@ -213,7 +213,6 @@ export default function Experience() {
                     setActiveMilestone(0);
                   }}
                   aria-pressed={selected}
-                  data-cursor-hover
                   className={cn(
                     "min-h-11 flex-1 border px-4 py-2 text-left font-mono text-[10px] uppercase tracking-[0.18em] transition-colors duration-300 md:flex-none md:text-xs",
                     selected ? "text-white" : "border-white/10 bg-white/3 text-slate-400 hover:text-white",
@@ -289,7 +288,6 @@ export default function Experience() {
                       onFocus={() => setActiveMilestone(index)}
                       onClick={() => setActiveMilestone(index)}
                       aria-pressed={selected}
-                      data-cursor-hover
                       className={cn("group flex min-h-16 w-full items-center gap-5 border-b border-white/10 py-5 text-left transition-colors md:py-6", selected ? "text-white" : "text-slate-400 hover:text-white")}
                     >
                       <span className="shrink-0 font-mono text-xs tracking-[0.3em]" style={selected ? { color: "var(--theme-primary)" } : undefined}>0{index + 1}</span>

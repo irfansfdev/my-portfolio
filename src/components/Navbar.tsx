@@ -7,7 +7,7 @@ const links = [
   { id: "skills", label: "Skills" },
   { id: "about", label: "About" },
   { id: "experience", label: "Experience" },
-  { id: "projects", label: "Work" },
+  { id: "projects", label: "Projects" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -78,7 +78,7 @@ export default function Navbar({
         <div className="glass flex items-center justify-between rounded-full px-3 py-2 shadow-lg shadow-black/30 sm:px-6 sm:py-2.5">
 
           {/* YAHAN FIX KIYA HAI: Logo par shrink-0 lagaya hai */}
-          <a href="#home" data-section-link data-cursor-hover className="shrink-0 font-display text-lg font-bold tracking-tight text-white">
+          <a href="#home" data-section-link className="shrink-0 font-display text-lg font-bold tracking-tight text-white">
             MI<span className="text-cyan-400">.</span>
           </a>
 
@@ -88,7 +88,6 @@ export default function Navbar({
                 key={l.id}
                 href={`#${l.id}`}
                 data-section-link
-                data-cursor-hover
                 className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider transition-colors ${active === l.id ? "text-slate-950" : "text-slate-300 hover:text-white"
                   }`}
               >
@@ -112,7 +111,6 @@ export default function Navbar({
                   e.stopPropagation();
                   setDropdownOpen(!dropdownOpen);
                 }}
-                data-cursor-hover
                 className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 p-2 font-mono text-[11px] text-slate-300 transition hover:border-cyan-400/50 hover:text-cyan-300 sm:px-3 sm:py-1.5"
               >
                 <Palette size={14} style={{ color: themes.find(t => t.id === theme)?.color || "#06b6d4" }} />
@@ -142,7 +140,6 @@ export default function Navbar({
                             setTheme(t.id);
                             setDropdownOpen(false);
                           }}
-                          data-cursor-hover
                           className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left font-mono text-[11px] transition-colors ${isActive
                             ? "bg-white/10 text-white font-semibold border border-white/10"
                             : "text-slate-300 hover:bg-white/5 hover:text-white"
@@ -160,7 +157,6 @@ export default function Navbar({
 
             <button
               onClick={onCommandOpen}
-              data-cursor-hover
               className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 p-2 text-[11px] text-slate-300 transition hover:border-cyan-400/50 hover:text-cyan-300 sm:px-2.5 sm:py-1.5"
             >
               <Command size={14} />

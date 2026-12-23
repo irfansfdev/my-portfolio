@@ -65,7 +65,6 @@ export default function Contact() {
           <div className="space-y-4">
             <button
               onClick={copyEmail}
-              data-cursor-hover
               className="glass group flex w-full items-center justify-between rounded-2xl border border-white/10 px-5 py-4 text-left transition hover:border-cyan-400/40"
             >
               <span className="flex items-center gap-3">
@@ -84,7 +83,6 @@ export default function Contact() {
 
             <a
               href="tel:03412061108"
-              data-cursor-hover
               className="glass group flex w-full items-center justify-between rounded-2xl border border-white/10 px-5 py-4 transition hover:border-violet-400/40"
             >
               <span className="flex items-center gap-3">
@@ -103,7 +101,6 @@ export default function Contact() {
               href="https://linkedin.com/in/muhammad-irfan99"
               target="_blank"
               rel="noreferrer"
-              data-cursor-hover
               className="glass group flex w-full items-center justify-between rounded-2xl border border-white/10 px-5 py-4 transition hover:border-cyan-400/40"
             >
               <span className="flex items-center gap-3">
@@ -169,7 +166,6 @@ export default function Contact() {
             <button
               type="submit"
               disabled={isSubmitting}
-              data-cursor-hover
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-500 px-6 py-3.5 text-sm font-semibold text-slate-950 transition hover:opacity-90 disabled:opacity-50"
             >
               {isSubmitting ? "Sending..." : sent ? "Message Sent!" : "Send Message"}

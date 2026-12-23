@@ -618,7 +618,7 @@ function CareBoard({ reducedMotion, onInteract, hasInteracted }) {
 
   return (
     <div
-      className="relative flex h-full min-h-[520px] min-w-0 flex-col overflow-hidden rounded-2xl border xl:min-h-0"
+      className="mediflowDashboard relative flex h-full min-h-[520px] min-w-0 flex-col overflow-hidden rounded-2xl border xl:min-h-0"
       style={{
         borderColor: "color-mix(in srgb, var(--theme-primary) 24%, var(--glass-border))",
         background: "linear-gradient(145deg, color-mix(in srgb, var(--theme-bg-darker) 92%, var(--theme-primary) 8%), var(--theme-bg-darkest))",

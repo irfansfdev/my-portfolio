@@ -89,7 +89,6 @@ export default function ChickBiteSimulator({ cart, onAdd, onRemove }: ChickBiteS
             {menu.map((item) => (
               <div
                 key={item.id}
-                data-cursor-hover
                 className="flex items-center justify-between rounded-2xl bg-white p-3 shadow-sm"
                 style={{
                   backgroundColor: "color-mix(in srgb, var(--text-white) 97%, var(--theme-primary) 3%)",

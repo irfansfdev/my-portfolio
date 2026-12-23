@@ -549,7 +549,7 @@ export default function MarketplaceCard() {
 
   return (
     <article
-      className="relative grid min-w-0 overflow-hidden rounded-2xl border p-4 sm:p-5 lg:h-full lg:min-h-[600px] lg:grid-cols-[2fr_3fr] lg:gap-6"
+      className="relative grid min-w-0 overflow-hidden rounded-2xl border p-4 sm:p-5 lg:h-full lg:min-h-0 lg:grid-cols-[2fr_3fr] lg:gap-6 lg:p-4"
       style={{
         borderColor: "color-mix(in srgb, var(--theme-primary) 22%, var(--glass-border))",
         background: "linear-gradient(145deg, color-mix(in srgb, var(--theme-bg-darker) 92%, var(--theme-primary) 8%), var(--theme-bg-darkest))",
@@ -570,7 +570,7 @@ export default function MarketplaceCard() {
         }}
       />
 
-      <section className="relative z-10 flex min-w-0 flex-col justify-between gap-6 py-1 lg:h-full lg:gap-4 lg:py-2">
+      <section className="relative z-10 flex min-w-0 flex-col justify-start gap-6 py-1 lg:h-full lg:gap-4 lg:py-2">
         <div>
           <p className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.2em] text-(--theme-primary-light) sm:text-[10px]">
             <span className="h-1.5 w-1.5 rounded-full bg-(--theme-primary)" aria-hidden="true" />
@@ -628,7 +628,7 @@ export default function MarketplaceCard() {
       </section>
 
       <section
-        className="relative z-10 mt-5 flex min-w-0 flex-col rounded-xl border p-3 sm:p-4 lg:mt-0 lg:h-full lg:min-h-0"
+        className="relative z-10 mt-5 flex min-w-0 flex-col rounded-xl border p-3 sm:p-4 lg:mt-0 lg:h-full lg:min-h-0 lg:p-3"
         style={{
           borderColor: "var(--glass-border)",
           backgroundColor: "color-mix(in srgb, var(--theme-bg-darkest) 82%, transparent)",
@@ -700,7 +700,7 @@ export default function MarketplaceCard() {
           })}
         </div>
         <div
-          className="relative z-20 mb-2 h-px shrink-0 overflow-hidden rounded-full"
+          className="relative z-20 mb-1 h-px shrink-0 overflow-hidden rounded-full"
           style={{ backgroundColor: "var(--glass-border)" }}
           aria-hidden="true"
         >
@@ -717,7 +717,7 @@ export default function MarketplaceCard() {
         </div>
 
         <div
-          className="relative isolate flex min-h-[300px] flex-1 flex-col overflow-hidden rounded-lg border lg:min-h-[220px]"
+          className="relative isolate flex min-h-[300px] flex-1 flex-col overflow-hidden rounded-lg border lg:min-h-[200px]"
           style={{
             borderColor: "var(--glass-border)",
             backgroundColor: "color-mix(in srgb, var(--theme-bg-darker) 65%, transparent)",
@@ -762,7 +762,7 @@ export default function MarketplaceCard() {
           </div>
         </div>
 
-        <div className="mt-2">
+        <div className="mt-1">
           <div className="mb-1.5 flex items-center justify-between">
             <h4 className="font-mono text-[8px] font-semibold uppercase tracking-[0.15em] text-(--text-muted)">
               Live order feed
@@ -795,7 +795,7 @@ export default function MarketplaceCard() {
         </div>
 
         <div
-          className="mt-2 rounded-lg border px-2.5 py-2"
+          className="mt-1 rounded-lg border px-2.5 py-2"
           style={{
             borderColor: "var(--glass-border)",
             backgroundColor: "color-mix(in srgb, var(--theme-bg-darkest) 70%, transparent)",
@@ -809,7 +809,7 @@ export default function MarketplaceCard() {
           </pre>
         </div>
 
-        <div className="mt-2 flex flex-wrap gap-1" aria-label={`${activeRole.name} permissions`}>
+        <div         className="mt-1 flex flex-wrap gap-1" aria-label={`${activeRole.name} permissions`}>
           {PERMISSIONS.map((permission, index) => {
             const allowed = activeRole.permissions[permission.id];
             const PermissionIcon = allowed ? Check : LockKeyhole;
@@ -835,7 +835,7 @@ export default function MarketplaceCard() {
         </div>
 
         <div
-          className="mt-2 flex min-h-6 items-center gap-1.5 border-t pt-2 font-mono text-[8px] text-(--text-muted) sm:text-[9px]"
+          className="mt-1 flex min-h-6 items-center gap-1.5 border-t pt-2 font-mono text-[8px] text-(--text-muted) sm:text-[9px]"
           style={{ borderColor: "var(--glass-border)" }}
           aria-live="polite"
         >

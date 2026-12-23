@@ -30,6 +30,8 @@ const TYPING_CONFIG = {
   storageKey: "portfolio-typing-speed-bests",
 } as const;
 
+const PREVIEW_WPM_SAMPLES = [24, 31, 28, 38, 35, 46, 52] as const;
+
 type TextMode = keyof typeof TYPING_CONFIG.texts;
 type AttemptMetrics = { correct: number; wrong: number };
 type PersonalBests = Record<number, number>;
@@ -98,17 +100,26 @@ function useCountUp(value: number, enabled: boolean, reducedMotion: boolean) {
   return count;
 }
 
-function chartPath(values: number[], width = 300, height = 72) {
+function chartPoints(values: number[], width = 300, height = 72) {
   const samples = values.length > 1 ? values : [0, values[0] ?? 0];
   const max = Math.max(1, ...samples);
   const min = Math.min(0, ...samples);
   const range = Math.max(1, max - min);
 
-  return samples.map((value, index) => {
-    const x = samples.length === 1 ? width : (index / (samples.length - 1)) * width;
-    const y = height - ((value - min) / range) * (height - 8) - 4;
-    return `${index === 0 ? "M" : "L"}${x},${y}`;
-  }).join(" ");
+  return samples.map((value, index) => ({
+    x: samples.length === 1 ? width : (index / (samples.length - 1)) * width,
+    y: height - ((value - min) / range) * (height - 8) - 4,
+  }));
+}
+
+function chartPath(values: number[], width = 300, height = 72) {
+  return chartPoints(values, width, height)
+    .map(({ x, y }, index) => `${index === 0 ? "M" : "L"}${x},${y}`)
+    .join(" ");
+}
+
+function chartAreaPath(values: number[], width: number, height: number) {
+  return `${chartPath(values, width, height)} L${width},${height} L0,${height} Z`;
 }
 
 function TimerRing({ seconds, duration }: { seconds: number; duration: number }) {
@@ -464,7 +475,7 @@ export default function TypingSpeedTestProject() {
 
   return (
     <section
-      className="relative grid h-auto min-w-0 grid-cols-1 gap-4 overflow-hidden rounded-xl border border-(--glass-border) p-3 sm:gap-5 sm:p-4 lg:h-[max(600px,calc(100svh-12rem))] lg:min-h-[600px] lg:grid-cols-[minmax(0,36fr)_minmax(0,64fr)] lg:gap-[clamp(12px,2.4svh,28px)] lg:p-[clamp(12px,2.2svh,20px)]"
+      className="relative grid h-auto min-w-0 grid-cols-1 gap-4 overflow-hidden rounded-xl border border-(--glass-border) p-3 sm:gap-5 sm:p-4 lg:h-full lg:min-h-0 lg:grid-cols-[minmax(0,36fr)_minmax(0,64fr)] lg:gap-[clamp(12px,2.4svh,28px)] lg:p-[clamp(12px,2.2svh,20px)]"
       style={{ backgroundColor: "color-mix(in srgb, var(--theme-bg-darkest) 92%, var(--theme-primary) 8%)", boxShadow: "inset 0 0 32px color-mix(in srgb, var(--theme-primary) 7%, transparent)" }}
       aria-label="KeySprint"
     >
@@ -475,7 +486,7 @@ export default function TypingSpeedTestProject() {
             KeySprint
           </h3>
           <p className="mt-2 max-w-full text-xs leading-relaxed text-(--text-secondary)">
-            A focused typing challenge built with Next.js. Start typing to track your speed and accuracy in real time.
+            Choose a 10-, 20-, or 30-second round, then track speed and accuracy as you type. Review consistency and missed keys after each run, with personal bests saved for every duration.
           </p>
         </header>
 
@@ -595,12 +606,27 @@ export default function TypingSpeedTestProject() {
               <div className="flex h-16 min-w-0 shrink-0 flex-col justify-center gap-1">
                 <div className="flex min-w-0 items-center justify-between gap-2">
                   <span className="shrink-0 font-mono text-[8px] uppercase tracking-wider text-(--text-muted)">WPM trend</span>
-                  {startedAt === null && <span className="truncate font-mono text-[8px] text-(--text-muted)">Start typing to see your speed trend</span>}
+                  {startedAt === null && <span className="truncate font-mono text-[8px] text-(--text-muted)">Sample pace · live after input</span>}
                 </div>
-                <svg viewBox="0 0 120 24" preserveAspectRatio="none" className="h-8 w-full shrink-0" role="img" aria-label="Live WPM sparkline">
+                <svg
+                  viewBox="0 0 120 24"
+                  preserveAspectRatio="none"
+                  className="h-8 w-full shrink-0"
+                  role="img"
+                  aria-label={startedAt === null ? "Illustrative WPM trend sample, updates with live typing data" : "Live WPM trend"}
+                >
+                  <path d="M0,6 H120 M0,12 H120 M0,18 H120" fill="none" stroke="var(--glass-border)" strokeWidth="0.5" />
                   {startedAt === null
-                    ? <path d="M0,12 H120" fill="none" stroke="var(--glass-border)" strokeWidth="1.5" strokeDasharray="4 4" />
+                    ? <path d={chartAreaPath([...PREVIEW_WPM_SAMPLES], 120, 24)} fill="color-mix(in srgb, var(--theme-primary) 18%, transparent)" />
                     : <path d={chartPath(wpmSamples.length ? [...wpmSamples, liveStats.wpm] : [0, liveStats.wpm], 120, 24)} fill="none" stroke="var(--theme-primary-light)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}
+                  {startedAt === null && (
+                    <>
+                      <path d={chartPath([...PREVIEW_WPM_SAMPLES], 120, 24)} fill="none" stroke="var(--theme-primary-light)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      {chartPoints([...PREVIEW_WPM_SAMPLES], 120, 24).map(({ x, y }, index) => (
+                        <circle key={index} cx={x} cy={y} r="1.5" fill="var(--theme-primary-light)" />
+                      ))}
+                    </>
+                  )}
                 </svg>
               </div>
               <div className="flex min-w-0 shrink-0 items-center gap-2">

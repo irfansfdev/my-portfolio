@@ -367,6 +367,7 @@ export default function PhpStoreProject() {
           </div>
           <motion.button
             type="button"
+            data-cursor-action="open"
             onClick={() => { markInteracted(); setHoodOpen(true); setHoodTab("sql"); }}
             className="grid h-8 shrink-0 place-items-center rounded-md border px-2 font-mono text-[8px] text-(--theme-primary-light) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--theme-primary-light)"
             style={{ borderColor: "var(--glass-border)", backgroundColor: "color-mix(in srgb, var(--theme-primary) 8%, transparent)" }}

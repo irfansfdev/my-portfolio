@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState, type ComponentType, type CSSProp
 import { AnimatePresence, animate, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check, Database, ExternalLink, GitBranch, Palette, Plus, ShoppingCart } from "lucide-react";
 import { cn } from "../utils/cn";
+import screenshotManifest from "../data/project-screenshots.json";
 import ChickBiteSimulator, { menu as chickBiteMenu } from "./projects/ChickBiteSimulator";
 import EducationProject from "./projects/EducationProject";
 import MarketplaceCard from "./projects/MarketplaceCard.jsx";
@@ -9,8 +10,10 @@ import HospitalCard from "./projects/HospitalCard.jsx";
 import PhpStoreProject from "./projects/PhpStoreProject";
 import TypingSpeedTestProject from "./projects/TypingSpeedTestProject";
 import CineBookProject from "./projects/CineBookProject";
+import AIConstructionAgent from "./projects/AIConstructionAgent";
 
 const ease = [0.22, 1, 0.36, 1] as const;
+const unavailableProjectUrl = "https://project-link-unavailable.invalid";
 const projectsSectionStyle = {
   "--projects-height": "max(696px, calc(100svh - 18rem + 96px))",
 } as CSSProperties;
@@ -20,6 +23,16 @@ const desktopColumnVariants = {
   peek: { opacity: 0.22 },
   active: { opacity: 0 },
 };
+
+export type ProjectScreenshot = {
+  src: string;
+  width: number;
+  height: number;
+  device: "desktop" | "mobile";
+  caption?: string;
+};
+
+type ScreenshotManifest = Record<string, ProjectScreenshot[]>;
 
 const CHICKBITE_FEATURES = [
   { label: "Real-time cart", Icon: ShoppingCart },
@@ -50,7 +63,7 @@ function AnimatedTicketPrice({ value, reducedMotion }: { value: number; reducedM
   return <span>${displayValue.toFixed(2)}</span>;
 }
 
-function ChickBiteShowcase() {
+export function ChickBiteShowcase() {
   const [cart, setCart] = useState<Record<number, number>>({});
   const reducedMotion = useReducedMotion() ?? false;
   const onAdd = (id: number) => setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
@@ -71,9 +84,9 @@ function ChickBiteShowcase() {
   const activeStep = itemCount > 0 ? 1 : 0;
 
   return (
-    <div className="relative grid min-w-0 gap-5 xl:h-[524px] xl:grid-cols-[minmax(0,1fr)_270px] xl:items-center">
+    <div className="relative grid min-w-0 gap-5 lg:h-full lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_270px] lg:items-center">
       <section
-        className="relative flex min-w-0 flex-col gap-4 px-1 py-2 sm:px-3 xl:h-full xl:justify-between xl:gap-2 xl:py-1"
+        className="relative flex min-w-0 flex-col gap-4 px-1 py-2 sm:px-3 lg:h-full lg:justify-between lg:gap-2 lg:py-1"
         style={{
           backgroundImage: "radial-gradient(color-mix(in srgb, var(--theme-primary) 10%, transparent) 1px, transparent 1px)",
           backgroundSize: "16px 16px",
@@ -116,7 +129,7 @@ function ChickBiteShowcase() {
 
         <div className="relative z-10 min-w-0">
           <div
-            className="rounded-xl border border-t-2 border-dashed px-3 py-2.5 xl:min-h-[184px]"
+            className="rounded-xl border border-t-2 border-dashed px-3 py-2.5 lg:min-h-[184px]"
             style={{
               borderColor: "color-mix(in srgb, var(--theme-primary) 32%, var(--glass-border))",
               backgroundColor: "color-mix(in srgb, var(--theme-primary) 5%, var(--theme-bg-darkest))",
@@ -279,24 +292,237 @@ function ChickBiteShowcase() {
   );
 }
 
-interface ProjectEntry {
+export interface ProjectEntry {
   id: string;
   title: string;
   category: string;
+  description: string;
+  summary?: string;
+  facts?: { value: string; label: string }[];
+  highlights?: string[];
+  role?: string;
+  year?: string;
+  team?: string;
+  type?: string;
+  technologies: string[];
+  images?: { desktop?: ProjectScreenshot | string; mobile?: ProjectScreenshot | string };
+  screens?: ProjectScreenshot[];
+  previewImage?: string;
+  status?: "live" | "wip";
   Preview: ComponentType;
   githubUrl: string;
   liveUrl: string;
 }
 
-const projects: ProjectEntry[] = [
-  { id: "marketplace", title: "BabulShops", category: "Commerce / Marketplace", Preview: MarketplaceCard, githubUrl: "https://github.com/irfansfdev/Vendors-E-commerce", liveUrl: "" },
-  { id: "hospital", title: "MediFlow", category: "Healthcare / Operations", Preview: HospitalCard, githubUrl: "https://github.com/irfansfdev/Hospital-Management-System", liveUrl: "https://irfan-hospital-management-system.vercel.app/" },
-  { id: "chickbite", title: "ChickBite", category: "Food / Commerce", Preview: ChickBiteShowcase, githubUrl: "https://github.com/irfansfdev/FoodWeb", liveUrl: "https://chick-bite.vercel.app/" },
-  { id: "education", title: "Global Education", category: "Education / Platform", Preview: EducationProject, githubUrl: "", liveUrl: "" },
-  { id: "php-store", title: "CartNest", category: "Commerce / PHP + SQL", Preview: PhpStoreProject, githubUrl: "https://github.com/irfansfdev/Ecommerce-PHP", liveUrl: "https://irfan-php-domain.infy.click/" },
-  { id: "typing-speed-test", title: "KeySprint", category: "Productivity / Next.js", Preview: TypingSpeedTestProject, githubUrl: "https://github.com/irfansfdev/Typing-Speed-Test", liveUrl: "https://typing-speed-test-muhammad-irfan1.vercel.app/" },
-  { id: "cinebook", title: "CineBook", category: "Laravel / Movie Booking", Preview: CineBookProject, githubUrl: "https://github.com/moinuddin2003/TheaterReservation", liveUrl: "https://theaterreservation.free.je/" },
+const projectData: ProjectEntry[] = [
+  {
+    id: "marketplace",
+    title: "BabulShops",
+    category: "Commerce / Marketplace",
+    description: "One customer checkout becomes coordinated shop orders, with separate vendor, rider and admin workflows.",
+    summary: "One customer checkout becomes coordinated shop orders, with separate vendor, rider and admin workflows.",
+    technologies: ["Next.js", "React", "Supabase", "PostgreSQL", "RLS", "Supabase Auth", "Role-based access"],
+    status: "wip",
+    type: "Web app",
+    role: "Full-stack",
+    facts: [
+      { value: "4", label: "Roles" },
+      { value: "RLS", label: "Enforced" },
+      { value: "1 -> N", label: "Checkout" },
+    ],
+    highlights: [
+      "Anyone can open their own shop and also shop from other shops",
+      "Separate customer, shop admin, super admin and rider views",
+      "Return and refund flow, including rider pickup",
+    ],
+    Preview: MarketplaceCard,
+    githubUrl: "https://github.com/irfansfdev/Vendors-E-commerce",
+    liveUrl: unavailableProjectUrl,
+  },
+  {
+    id: "ai-construction-agent",
+    title: "AI Construction Agent",
+    category: "AI / Construction Intelligence",
+    description: "A construction-document agent built with Python, Agno and Streamlit. Docling and OCR extract text from project files and images; recursive chunking and hybrid search help surface grounded answers from technical plans and specifications.",
+    summary: "An AI agent that checks construction designs against UK regulations and produces a downloadable report.",
+    technologies: ["Agno", "Streamlit", "Python"],
+    status: "wip",
+    type: "AI agent",
+    role: "Full-stack",
+    facts: [
+      { value: "Agno", label: "Agent framework" },
+      { value: "Streamlit", label: "Interface" },
+      { value: "PDF / Image", label: "Design input" },
+    ],
+    highlights: [
+      "Upload a design as a PDF or an image",
+      "Checks the design against UK regulations",
+      "Generates a downloadable report showing what is correct and what is not",
+    ],
+    Preview: AIConstructionAgent,
+    githubUrl: "https://github.com/irfansfdev/ConstructionAgent",
+    liveUrl: unavailableProjectUrl,
+  },
+  {
+    id: "hospital",
+    title: "MediFlow",
+    category: "Healthcare / Operations",
+    description: "A role-aware management system concept for coordinating patients, doctors, appointments, and operational data through a focused Next.js dashboard.",
+    summary: "A role-aware management system concept for coordinating patients, doctors, appointments and operational data.",
+    technologies: ["Next.js", "App Router", "Supabase", "Authentication", "Role-based dashboards"],
+    status: "live",
+    type: "Web app (concept)",
+    role: "Full-stack",
+    facts: [
+      { value: "Role-based", label: "Dashboards" },
+      { value: "Next.js", label: "App Router" },
+      { value: "Supabase", label: "Auth" },
+    ],
+    highlights: [
+      "Separate dashboards for each user role",
+      "Coordinates patients, doctors and appointments",
+      "Operational data in one focused dashboard",
+    ],
+    Preview: HospitalCard,
+    githubUrl: "https://github.com/irfansfdev/Hospital-Management-System",
+    liveUrl: "https://irfan-hospital-management-system.vercel.app/",
+  },
+  {
+    id: "chickbite",
+    title: "ChickBite",
+    category: "Food / Commerce",
+    description: "A blazing-fast food ordering experience built for real appetite. Browse a live menu, build a cart in real time, and check out through a playful, brand-driven interface.",
+    summary: "A food ordering web app where customers browse the menu and place orders, built with React and Django.",
+    technologies: CHICKBITE_STACK,
+    status: "live",
+    type: "Web app",
+    role: "Full-stack",
+    facts: [
+      { value: "React", label: "Frontend" },
+      { value: "Django", label: "Backend" },
+      { value: "Food", label: "Online ordering" },
+    ],
+    highlights: [
+      "Browse food items and place an order online",
+      "React frontend connected to a Django backend",
+    ],
+    Preview: ChickBiteShowcase,
+    githubUrl: "https://github.com/irfansfdev/FoodWeb",
+    liveUrl: "https://chick-bite.vercel.app/",
+  },
+  {
+    id: "php-store",
+    title: "CartNest",
+    category: "Commerce / PHP + SQL",
+    description: "A database-driven store built on PHP logic and SQL persistence: product browsing, categories, stock visibility and a working cart.",
+    summary: "A PHP and SQL e-commerce store with online card payments through Stripe.",
+    technologies: ["PHP", "SQL", "Product listing", "Cart flow", "Database-driven"],
+    status: "live",
+    type: "Web app",
+    role: "Full-stack",
+    facts: [
+      { value: "PHP", label: "Backend" },
+      { value: "SQL", label: "Database" },
+      { value: "Stripe", label: "Payments" },
+    ],
+    highlights: [
+      "Complete e-commerce flow from browsing to checkout",
+      "Card payments handled through Stripe",
+    ],
+    Preview: PhpStoreProject,
+    githubUrl: "https://github.com/irfansfdev/Ecommerce-PHP",
+    liveUrl: "https://irfan-php-domain.infy.click/",
+  },
+  {
+    id: "typing-speed-test",
+    title: "KeySprint",
+    category: "Productivity / Next.js",
+    description: "A focused typing challenge built with Next.js. Start typing to track your speed and accuracy in real time.",
+    summary: "A timed typing challenge with live speed and accuracy feedback, multiple passage modes, and personal-best tracking.",
+    technologies: ["Next.js"],
+    status: "live",
+    type: "Web app",
+    role: "Full-stack",
+    facts: [
+      { value: "Next.js", label: "Framework" },
+      { value: "10 / 20 / 30s", label: "Timed rounds" },
+      { value: "Live", label: "Speed & accuracy" },
+    ],
+    highlights: [
+      "Choose 10-, 20-, or 30-second rounds and switch between words, sentences, and quotes",
+      "Track WPM, accuracy, and time while typing; review consistency and missed keys after each run",
+      "Save personal bests for each timer length and retry or start a new passage",
+    ],
+    Preview: TypingSpeedTestProject,
+    githubUrl: "https://github.com/irfansfdev/Typing-Speed-Test",
+    liveUrl: "https://typing-speed-test-muhammad-irfan1.vercel.app/",
+  },
+  {
+    id: "cinebook",
+    title: "CineBook",
+    category: "Laravel / Movie Booking",
+    description: "A movie ticket booking platform built with Laravel, where customers book seats, staff run the cinema counter, and admins manage movies, showtimes and revenue.",
+    summary: "A Laravel 12 movie reservation system with seat holds, Stripe checkout and QR tickets.",
+    technologies: ["Laravel", "PHP", "MySQL", "Blade", "Role-based access"],
+    status: "live",
+    type: "Web app",
+    team: "Team of 4",
+    facts: [
+      { value: "Laravel 12", label: "Framework" },
+      { value: "10 min", label: "Seat hold" },
+      { value: "QR", label: "Ticket per seat" },
+    ],
+    highlights: [
+      "Stripe checkout, booking confirmed only by a verified webhook",
+      "One QR ticket per seat with a staff scanner page",
+      "Customer, staff and admin roles",
+    ],
+    Preview: CineBookProject,
+    githubUrl: "https://github.com/moinuddin2003/TheaterReservation",
+    liveUrl: "https://theaterreservation.free.je/",
+  },
+  {
+    id: "education",
+    title: "Global Education",
+    category: "Education / Platform",
+    description: "A final year project mobile app that brings international universities, scholarships and their details together in one place.",
+    summary: "A final year mobile app for exploring international universities and scholarships.",
+    technologies: ["React", "Node.js", "PostgreSQL", "Interactive UI"],
+    status: "wip",
+    type: "Mobile app (FYP)",
+    facts: [
+      { value: "Mobile", label: "Platform" },
+      { value: "FYP", label: "Final year project" },
+    ],
+    highlights: [
+      "International universities with their details",
+      "Scholarship information in the same app",
+      "Helps students plan studying abroad",
+    ],
+    Preview: EducationProject,
+    githubUrl: unavailableProjectUrl,
+    liveUrl: unavailableProjectUrl,
+  },
 ];
+
+const manifest = screenshotManifest as ScreenshotManifest;
+
+export const projects: ProjectEntry[] = projectData.map((project) => {
+  const screens = manifest[project.id] ?? [];
+  const desktop = screens.find((screen) => screen.device === "desktop");
+  const mobile = screens.find((screen) => screen.device === "mobile");
+  const images = {
+    ...project.images,
+    desktop: project.images?.desktop ?? desktop,
+    mobile: project.images?.mobile ?? mobile,
+  };
+
+  return {
+    ...project,
+    ...(images.desktop || images.mobile ? { images } : {}),
+    screens: project.screens ?? screens,
+  };
+});
 
 export const PROJECT_COUNT = projects.length;
 

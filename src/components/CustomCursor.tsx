@@ -1,14 +1,24 @@
 import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
+import styles from "./CustomCursor.module.css";
 
 const trailRates = [0.2, 0.16, 0.12];
 const hotSelector = "a, button, input, textarea, [data-cursor-hover], .rack, .stat, .portrait, .monitor, .msk .it";
+const actionSelector = '[data-cursor-action], button[aria-haspopup], button[aria-expanded="false"]';
 
 export default function CustomCursor() {
   const [hidden, setHidden] = useState(true);
+  const [action, setAction] = useState(false);
+  const layerRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
+  const actionRef = useRef<HTMLDivElement>(null);
   const trailRefs = useRef<Array<HTMLDivElement | null>>([]);
 
   useEffect(() => {
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    if (!finePointer.matches) return undefined;
+
+    document.documentElement.dataset.customCursor = "true";
     let mouseX = window.innerWidth / 2;
     let mouseY = window.innerHeight / 2;
     let dotX = mouseX;
@@ -16,28 +26,36 @@ export default function CustomCursor() {
     const trailPositions = trailRates.map(() => ({ x: mouseX, y: mouseY }));
     let animationFrame = 0;
 
-    const updateHotState = (target: EventTarget | null) => {
-      const hot = target instanceof Element && target.closest(hotSelector) !== null;
-      dotRef.current?.classList.toggle("hot", hot);
-      trailRefs.current[0]?.classList.toggle("hot", hot);
+    const updateTargetState = (target: EventTarget | null) => {
+      const element = target instanceof Element ? target : null;
+      const isHot = Boolean(element?.closest(hotSelector));
+      setAction(Boolean(element?.closest(actionSelector)));
+      dotRef.current?.classList.toggle(styles.hot, isHot);
+      trailRefs.current[0]?.classList.toggle(styles.hot, isHot);
     };
 
     const onPointerMove = (event: PointerEvent) => {
       mouseX = event.clientX;
       mouseY = event.clientY;
       setHidden(false);
-      updateHotState(event.target);
+      updateTargetState(event.target);
     };
-
-    const onPointerOver = (event: PointerEvent) => updateHotState(event.target);
-    const onPointerLeave = () => setHidden(true);
+    const onPointerOver = (event: PointerEvent) => updateTargetState(event.target);
+    const onPointerOut = (event: PointerEvent) => {
+      if (event.relatedTarget !== null) return;
+      setHidden(true);
+      setAction(false);
+    };
 
     const animate = () => {
       dotX += (mouseX - dotX) * 0.35;
       dotY += (mouseY - dotY) * 0.35;
       if (dotRef.current) {
-        const scale = dotRef.current.classList.contains("hot") ? 0.45 : 1;
+        const scale = dotRef.current.classList.contains(styles.hot) ? 0.45 : 1;
         dotRef.current.style.transform = `translate3d(${dotX}px, ${dotY}px, 0) translate(-50%, -50%) scale(${scale})`;
+      }
+      if (actionRef.current) {
+        actionRef.current.style.transform = `translate3d(${dotX}px, ${dotY}px, 0) translate(-50%, -50%)`;
       }
 
       trailPositions.forEach((position, index) => {
@@ -53,33 +71,41 @@ export default function CustomCursor() {
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerout", onPointerOut);
     document.addEventListener("pointerover", onPointerOver);
-    document.addEventListener("mouseleave", onPointerLeave);
     animationFrame = window.requestAnimationFrame(animate);
 
     return () => {
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerout", onPointerOut);
       document.removeEventListener("pointerover", onPointerOver);
-      document.removeEventListener("mouseleave", onPointerLeave);
       window.cancelAnimationFrame(animationFrame);
+      delete document.documentElement.dataset.customCursor;
     };
   }, []);
 
   return (
     <div
+      ref={layerRef}
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 z-[100] hidden md:block ${hidden ? "opacity-0" : "opacity-100"} transition-opacity duration-300`}
+      className={styles.cursorLayer}
+      data-visible={!hidden}
+      data-action={action}
     >
-      <div ref={dotRef} className="cursor-dot" />
+      <div ref={dotRef} className={styles.cursorDot} />
       {trailRates.map((_, index) => (
         <div
           key={index}
           ref={(element) => {
             trailRefs.current[index] = element;
           }}
-          className={`cursor-trail cursor-trail-${index + 1}`}
+          className={styles.cursorTrail}
         />
       ))}
+      <div ref={actionRef} className={styles.cursorAction}>
+        <span>OPEN</span>
+        <ArrowUpRight aria-hidden="true" size={14} />
+      </div>
     </div>
   );
 }

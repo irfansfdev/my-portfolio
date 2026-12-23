@@ -20,7 +20,7 @@ const EDUCATION_CONFIG = {
   tag: "Platform Simulation",
   title: "Global Education",
   description:
-    "A full-stack platform empowering students to navigate international education. Select a module to explore the dashboard's interactive capabilities in real time.",
+    "A final year project mobile app that brings international universities, scholarships and their details together in one place.",
   technologies: ["React", "Node.js", "PostgreSQL", "Interactive UI"],
   modules: [
     {
@@ -909,12 +909,12 @@ export default function EducationProject() {
 
   return (
     <div
-      className="relative grid min-w-0 gap-4 xl:h-full xl:min-h-0 xl:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)] xl:gap-5"
+      className="relative grid min-w-0 gap-4 lg:h-full lg:min-h-0 lg:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)] lg:gap-5"
       onPointerDownCapture={stopAutoDemo}
       onKeyDownCapture={stopAutoDemo}
       style={{ color: "var(--text-primary)" }}
     >
-      <section className="relative z-10 flex min-w-0 flex-col justify-between gap-4 xl:h-full xl:min-h-0 xl:gap-3">
+      <section className="relative z-10 flex min-w-0 flex-col justify-between gap-4 lg:h-full lg:min-h-0 lg:gap-3">
         <div>
           <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-(--theme-primary-light) sm:text-[10px]">
             {EDUCATION_CONFIG.tag}
@@ -930,7 +930,7 @@ export default function EducationProject() {
         <div
           role="tablist"
           aria-label="Education platform modules"
-          className="flex min-w-0 snap-x gap-2 overflow-x-auto pb-1 xl:flex-1 xl:flex-col xl:justify-center xl:overflow-visible xl:pb-0"
+          className="flex min-w-0 snap-x gap-2 overflow-x-auto pb-1 lg:flex-1 lg:flex-col lg:justify-center lg:overflow-visible lg:pb-0"
         >
           {EDUCATION_CONFIG.modules.map((module, index) => {
             const selected = activeModule === index;
@@ -946,7 +946,7 @@ export default function EducationProject() {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => selectModule(index)}
                 onKeyDown={(event) => handleModuleKeyDown(event, index)}
-                className="group relative flex h-[82px] w-[290px] shrink-0 snap-start items-center gap-2.5 overflow-hidden rounded-xl border px-3 text-left outline-none transition-colors xl:h-auto xl:min-h-0 xl:w-full xl:flex-1 xl:px-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--theme-primary-light)"
+                className="group relative flex h-[82px] w-[290px] shrink-0 snap-start items-center gap-2.5 overflow-hidden rounded-xl border px-3 text-left outline-none transition-colors lg:h-auto lg:min-h-0 lg:w-full lg:flex-1 lg:px-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--theme-primary-light)"
                 style={{
                   borderColor: selected ? "color-mix(in srgb, var(--theme-primary) 48%, var(--glass-border))" : "var(--glass-border)",
                   backgroundColor: selected ? "color-mix(in srgb, var(--theme-primary) 7%, var(--theme-bg-darkest))" : "color-mix(in srgb, var(--theme-bg-darker) 58%, transparent)",
@@ -1018,8 +1018,8 @@ export default function EducationProject() {
         id="education-module-preview"
         role="tabpanel"
         aria-label={`${active.title} preview`}
-        className={`relative z-10 flex min-w-0 flex-col overflow-hidden rounded-xl border md:min-h-[570px] xl:h-full xl:min-h-0 ${
-          activeModule === 2 ? "min-h-[700px]" : "min-h-[570px]"
+        className={`relative z-10 flex min-w-0 flex-col overflow-hidden rounded-xl border md:min-h-[570px] lg:h-full lg:min-h-0 ${
+          activeModule === 2 ? "min-h-[700px] lg:min-h-0" : "min-h-[570px]"
         }`}
         style={{
           borderColor: "color-mix(in srgb, var(--theme-primary) 28%, var(--glass-border))",

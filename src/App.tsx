@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import CustomCursor from "./components/CustomCursor";
 import NoiseOverlay from "./components/NoiseOverlay";
 import Navbar from "./components/Navbar";
 import CommandMenu from "./components/CommandMenu";
@@ -8,8 +7,9 @@ import Hero from "./components/Hero";
 import Skills from "./components/Skills";
 import About from "./components/About";
 import Experience from "./components/Experience";
-import Projects from "./components/Projects";
+import ProjectsShowcase from "./components/ProjectsShowcase";
 import Contact from "./components/Contact";
+import CustomCursor from "./components/CustomCursor";
 
 const sectionTitles: Record<string, string> = {
   home: "Home",
@@ -193,7 +193,7 @@ export default function App() {
         <Skills />
         <About />
         <Experience />
-        <Projects />
+        <ProjectsShowcase />
         <Contact />
       </main>
     </div>

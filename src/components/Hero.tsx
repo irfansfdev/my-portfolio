@@ -9,14 +9,12 @@ function MagneticButton({
   children,
   className,
   href,
-  dataAttr,
   target,
   rel,
 }: {
   children: React.ReactNode;
   className?: string;
   href: string;
-  dataAttr?: boolean;
   target?: string;
   rel?: string;
 }) {
@@ -44,7 +42,6 @@ function MagneticButton({
       href={href}
       target={target}
       rel={rel}
-      data-cursor-hover={dataAttr}
       onMouseMove={handleMouse}
       onMouseLeave={reset}
       className={`magnetic-btn transition-transform duration-200 ease-out ${className}`}
@@ -267,7 +264,7 @@ export function ProjectShowcase() {
               </button>
               <div className="flex min-w-0 flex-1 items-center gap-1.5">
                 {featuredProjects.map((item, index) => (
-                  <button key={item.id} type="button" onClick={() => selectProject(index)} aria-label={`Show ${item.name}`} aria-pressed={activeIndex === index} className="group h-8 flex-1" data-cursor-hover>
+                  <button key={item.id} type="button" onClick={() => selectProject(index)} aria-label={`Show ${item.name}`} aria-pressed={activeIndex === index} className="group h-8 flex-1">
                     <span className="relative block h-px overflow-hidden bg-white/15">
                       {activeIndex === index && <motion.span layoutId="project-progress" className="absolute inset-y-0 left-0 w-full origin-left" style={{ backgroundColor: item.accent }} />}
                     </span>
@@ -409,7 +406,6 @@ export default function Hero() {
           >
             <MagneticButton
               href="#projects"
-              dataAttr
               className="hero-button hero-button--primary group flex w-full items-center justify-center gap-2 px-4 text-sm font-semibold sm:px-5"
             >
               <FolderKanban size={16} />
@@ -420,7 +416,6 @@ export default function Hero() {
               href="/Muhammad_Irfan_CV.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              dataAttr
               className="hero-button hero-button--secondary flex w-full items-center justify-center gap-2 px-4 text-sm font-medium sm:px-5"
             >
               <FileText size={16} style={{ color: "var(--hero-accent)" }} />
@@ -447,7 +442,6 @@ export default function Hero() {
               href={item.href}
               target="_blank"
               rel="noopener noreferrer"
-              data-cursor-hover
               aria-label={item.label}
               title={item.label}
               className="hero-social-link text-slate-400 transition-colors duration-150 ease-in-out hover:text-(--theme-primary)"
