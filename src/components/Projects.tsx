@@ -525,6 +525,7 @@ export const projects: ProjectEntry[] = projectData.map((project) => {
 });
 
 export const PROJECT_COUNT = projects.length;
+export const PROJECT_MODAL_OPEN_EVENT = "portfolio:open-project";
 
 function projectAccentMix(percent: number) {
   return `color-mix(in srgb, var(--theme-primary) ${percent}%, transparent)`;

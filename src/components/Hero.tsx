@@ -367,7 +367,7 @@ export default function Hero() {
         }}
       />
 
-      <div className="hero-layout relative z-10 mx-auto grid w-full max-w-[1500px] grid-cols-1 items-center gap-14 overflow-visible lg:grid-cols-[minmax(0,1.1fr)_minmax(390px,0.9fr)] xl:gap-20">
+      <div className="hero-layout relative z-10 mx-auto grid w-full max-w-[1500px] grid-cols-1 items-center gap-14 overflow-visible lg:grid-cols-[minmax(0,1.1fr)_minmax(390px,0.9fr)] xl:gap-20 min-[1580px]:px-10">
         <div className="hero-copy min-w-0 overflow-visible [container-type:inline-size]">
           <motion.div
             {...entrance(0)}

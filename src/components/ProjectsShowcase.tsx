@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Compone
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight, ExternalLink, GitBranch, Maximize2, X } from "lucide-react";
-import { projects, type ProjectScreenshot } from "./Projects";
+import { PROJECT_MODAL_OPEN_EVENT, projects, type ProjectScreenshot } from "./Projects";
 import CaseFileDesktop from "./CaseFileDesktop";
 import { PreviewSkeleton } from "./ProjectDevices";
 import { getScreenshotAspect, warnAspectMismatch } from "../utils/screenshotAspect";
@@ -915,7 +915,7 @@ export default function ProjectsShowcase() {
     return () => mediaQuery.removeEventListener("change", update);
   }, []);
 
-  const openProject = (index: number) => {
+  const openProject = useCallback((index: number) => {
     if (document.activeElement instanceof HTMLElement) detailTriggerRef.current = document.activeElement;
     if (isMobileSheet && !historyEntryRef.current) {
       const project = projects[index];
@@ -924,7 +924,21 @@ export default function ProjectsShowcase() {
     }
     setActive(index);
     setDetailIndex(index);
-  };
+  }, [isMobileSheet]);
+
+  useEffect(() => {
+    const handleAboutProjectRequest = (event: Event) => {
+      const request = event as CustomEvent<{ projectId?: string }>;
+      const projectId = request.detail?.projectId;
+      if (!projectId) throw new Error("About project requests must include a projectId.");
+      const projectIndex = projects.findIndex((project) => project.id === projectId);
+      if (projectIndex < 0) throw new Error(`Unknown About project: ${projectId}`);
+      openProject(projectIndex);
+    };
+
+    window.addEventListener(PROJECT_MODAL_OPEN_EVENT, handleAboutProjectRequest);
+    return () => window.removeEventListener(PROJECT_MODAL_OPEN_EVENT, handleAboutProjectRequest);
+  }, [openProject]);
 
   const closeProject = () => {
     setDetailIndex(null);

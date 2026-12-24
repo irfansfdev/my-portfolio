@@ -10,711 +10,1183 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import { Check, Code2, MapPin, Sparkles } from "lucide-react";
-import { PROJECT_COUNT } from "./Projects";
+import { ArrowUpRight, Mail, MapPin } from "lucide-react";
+import { introProfile, siteProfile } from "../data/profile";
+import { skills } from "./Skills";
+import { PROJECT_MODAL_OPEN_EVENT, projects, type ProjectEntry } from "./Projects";
+import GithubIcon from "./icons/GithubIcon";
+import LinkedinIcon from "./icons/LinkedinIcon";
 
-const ABOUT_CONFIG = {
-  sectionLabel: "/ 03 — ABOUT",
-  statement: [
-    { text: "I'm a full stack developer who builds complete products, from the database to the last pixel. I care about fast, clean code and interfaces that feel effortless, where " },
-    { text: "performance", accent: true },
-    { text: " and " },
-    { text: "thoughtful motion", accent: true },
-    { text: " work together." },
-  ],
-  heading: {
-    before: "Code is my ",
-    accent: "craft",
-    after: ", not just my job.",
-  },
-  paragraph:
-    "My problem-solving approach is rooted in clean, maintainable architecture — componentized systems that scale gracefully as products grow. Every project is an opportunity to push a little further on speed, accessibility, and delight.",
-  stats: {
-    projects: "PROJECTS",
-    coreStackLabel: "CORE STACK",
-    coreStack: "React / Next.js",
-    coreStackCaption: "Plus Laravel and Django",
-    basedInLabel: "BASED IN",
-    basedIn: "Karachi, PK",
-    projectsCaption: "Built and showcased here",
-    basedInCaption: "Open to remote roles",
-  },
-  statusCard: {
-    label: "STATUS",
+type EasingTuple = [number, number, number, number];
+type MotionSettings = {
+  mainSeconds: number;
+  slowSeconds: number;
+  staggerSeconds: number;
+  pulseSeconds: number;
+  motionScale: number;
+  ease: EasingTuple;
+};
 
-    info: [
-      { label: "Focus", value: "Full-stack web apps", icon: "code" },
-      { label: "Exploring", value: "AI agents and automation", icon: "sparkles" },
-      { label: "Open to", value: "Karachi, Lahore, Islamabad, Remote", icon: "location" },
+const about = siteProfile.about;
+const normalizeProjectKey = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+const projectByKey = new Map<string, ProjectEntry>();
+
+projects.forEach((project) => {
+  projectByKey.set(normalizeProjectKey(project.id), project);
+  projectByKey.set(normalizeProjectKey(project.title), project);
+});
+
+const focusCards = about.focus.map((focus) => ({
+  ...focus,
+  projectEntries: focus.projects.flatMap((slug) => {
+    const project = projectByKey.get(normalizeProjectKey(slug));
+    return project ? [project] : [];
+  }),
+}));
+
+const configuredBackendStacks = new Set(about.stats.backendStackNames);
+const backendStackCount = new Set(
+  projects.flatMap((project) => project.technologies).filter((technology) => configuredBackendStacks.has(technology)),
+).size;
+const paymentProvider = about.stats.paymentProvider.toLowerCase();
+const stripeFlowCount = projects.filter((project) => {
+  const projectText = [
+    project.description,
+    project.summary ?? "",
+    ...project.technologies,
+    ...(project.facts ?? []).flatMap((fact) => [fact.value, fact.label]),
+    ...(project.highlights ?? []),
+  ].join(" ").toLowerCase();
+  return projectText.includes(paymentProvider);
+}).length;
+
+const statistics = [
+  { label: about.stats.projects, value: projects.length },
+  { label: about.stats.backendStacks, value: backendStackCount },
+  { label: about.stats.stripeFlows, value: stripeFlowCount },
+];
+
+const socialLinks = [
+  { href: siteProfile.links.github, label: about.socialLabels.github, renderIcon: () => <GithubIcon size={16} /> },
+  { href: siteProfile.links.linkedin, label: about.socialLabels.linkedin, renderIcon: () => <LinkedinIcon size={16} /> },
+  { href: siteProfile.links.email, label: about.socialLabels.email, renderIcon: () => <Mail size={16} /> },
+].filter((link) => Boolean(link.href));
+
+type TerminalTone = "prompt" | "command" | "key" | "value" | "syntax" | "status-dot";
+type TerminalPart = { text: string; tone: TerminalTone; typewriter?: boolean };
+type TerminalLine = { id: string; parts: TerminalPart[] };
+
+const terminalStack = about.terminal.stackPriority
+  .map((priority) => skills.find((skill) => skill.name === priority)?.name)
+  .filter((name): name is string => Boolean(name))
+  .slice(0, 4);
+
+const terminalEntry = (key: string, value: string, comma = true): TerminalPart[] => [
+  { text: "  ", tone: "syntax" },
+  { text: key, tone: "key" },
+  { text: ": ", tone: "syntax" },
+  { text: `"`, tone: "value" },
+  { text: value, tone: "value", typewriter: true },
+  { text: `"`, tone: "value" },
+  ...(comma ? [{ text: ",", tone: "syntax" as const }] : []),
+];
+
+const terminalStackParts: TerminalPart[] = [
+  { text: "  ", tone: "syntax" },
+  { text: about.terminal.keys.stack, tone: "key" },
+  { text: ": [", tone: "syntax" },
+  ...terminalStack.flatMap((name, index) => [
+    { text: `"`, tone: "value" as const },
+    { text: name, tone: "value" as const, typewriter: true },
+    { text: `"`, tone: "value" as const },
+    ...(index < terminalStack.length - 1 ? [{ text: ", ", tone: "syntax" as const }] : []),
+  ]),
+  { text: "],", tone: "syntax" },
+];
+
+const terminalLines: TerminalLine[] = [
+  {
+    id: "prompt",
+    parts: [
+      { text: about.terminal.prompt, tone: "prompt", typewriter: true },
+      { text: " ", tone: "syntax" },
+      { text: about.terminal.command, tone: "command", typewriter: true },
     ],
   },
-  actions: {
-    projects: "View projects",
-    contact: "Contact",
-    cv: "View CV",
+  { id: "open", parts: [{ text: "{", tone: "syntax" }] },
+  { id: "name", parts: terminalEntry(about.terminal.keys.name, introProfile.fullName) },
+  { id: "role", parts: terminalEntry(about.terminal.keys.role, introProfile.role) },
+  { id: "location", parts: terminalEntry(about.terminal.keys.location, introProfile.location) },
+  { id: "stack", parts: terminalStackParts },
+  { id: "focus", parts: terminalEntry(about.terminal.keys.focus, about.cardFocus) },
+  { id: "exploring", parts: terminalEntry(about.terminal.keys.exploring, about.exploring) },
+  {
+    id: "status",
+    parts: [
+      { text: "  ", tone: "syntax" },
+      { text: about.terminal.keys.status, tone: "key" },
+      { text: ": ", tone: "syntax" },
+      { text: `"`, tone: "value" },
+      { text: "●", tone: "status-dot" },
+      { text: " ", tone: "syntax" },
+      { text: about.openToWork.toLowerCase(), tone: "value", typewriter: true },
+      { text: `"`, tone: "value" },
+    ],
   },
-  accessibility: {
-    profileHighlights: "Profile highlights",
-    marquee: "Portfolio role marquee",
-  },
-  journeyTitle: "Education & journey",
-  journey: [
-    {
-      label: "Education",
-      title: "Bachelor in Computer Science",
-      subtitle: "Iqra University",
-      meta: ["2026", "GPA 3.14"],
-    },
-    {
-      label: "Internship",
-      title: "Information Technology Services",
-      subtitle: "",
-      meta: ["Completed"],
-    },
-    {
-      label: "NOW",
-      title: "Open to junior full-stack developer roles",
-      subtitle: "",
-      meta: [],
-      current: true,
-    },
-  ],
-  marqueeText: "FULL STACK DEVELOPER  /  UI ENGINEER  /  PROBLEM SOLVER  /  ",
-  cvUrl: "",
-} as const;
+  { id: "close", parts: [{ text: "}", tone: "syntax" }] },
+];
 
-const statementWords = ABOUT_CONFIG.statement.flatMap((segment) =>
-  segment.text
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((text) => ({ text, accent: "accent" in segment && segment.accent })),
-);
-const MARQUEE_FONT_CLASS =
-  "text-[clamp(2rem,4.2vw,4rem)] max-[639px]:text-[clamp(1.5rem,7vw,2.5rem)]";
-const MARQUEE_ITEMS = [
-  { text: "FULL STACK DEVELOPER" },
-  { text: "UI ENGINEER", accent: true },
-  { text: "PROBLEM SOLVER" },
-] as const;
+const terminalLineEnds = new Set<number>();
+let terminalCharacterCount = 0;
+terminalLines.forEach((line, index) => {
+  terminalCharacterCount += line.parts.reduce(
+    (count, part) => count + (part.typewriter ? part.text.length : 0),
+    0,
+  );
+  if (index < terminalLines.length - 1) {
+    terminalCharacterCount += 1;
+    terminalLineEnds.add(terminalCharacterCount);
+  }
+});
 
-function MarqueeSequence({ row }: { row: "outline" | "fill" }) {
-  return (
-    <span className={`about-marquee-sequence about-marquee-sequence-${row}`} aria-hidden="true">
-      {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, index) => (
-        <span className="about-marquee-group" key={`${item.text}-${index}`}>
-          <span className={`about-marquee-item ${item.accent ? "about-marquee-item-accent" : ""}`}>
-            {item.text}
+const terminalPlainText = terminalLines
+  .map((line) => line.parts.map((part) => part.text).join(""))
+  .join("\n");
+
+function readSeconds(style: CSSStyleDeclaration, token: string): number {
+  const value = style.getPropertyValue(token).trim();
+  const amount = Number.parseFloat(value);
+  if (!Number.isFinite(amount)) throw new Error(`Missing or invalid theme token: ${token}`);
+  if (value.endsWith("ms")) return amount / 1000;
+  if (value.endsWith("s")) return amount;
+  throw new Error(`Theme token ${token} must use a time unit.`);
+}
+
+function readMotionSettings(): MotionSettings {
+  const style = getComputedStyle(document.documentElement);
+  const motionScale = Number.parseFloat(style.getPropertyValue("--motion-scale"));
+  const easing = style.getPropertyValue("--ease-main").match(/cubic-bezier\(([^)]+)\)/);
+  const points = easing?.[1].split(",").map((point) => Number.parseFloat(point.trim()));
+  if (!Number.isFinite(motionScale)) throw new Error("Missing or invalid theme token: --motion-scale");
+  if (!points || points.length !== 4 || points.some((point) => !Number.isFinite(point))) {
+    throw new Error("Theme token --ease-main must be a cubic-bezier value.");
+  }
+
+  return {
+    mainSeconds: readSeconds(style, "--dur-main"),
+    slowSeconds: readSeconds(style, "--dur-slow"),
+    staggerSeconds: readSeconds(style, "--dur-stagger"),
+    pulseSeconds: readSeconds(style, "--dur-orbit-pulse"),
+    motionScale,
+    ease: points as EasingTuple,
+  };
+}
+
+function useMotionSettings() {
+  const [settings, setSettings] = useState(readMotionSettings);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const observer = new MutationObserver(() => setSettings(readMotionSettings()));
+    observer.observe(root, { attributes: true, attributeFilter: ["data-theme", "style"] });
+    return () => observer.disconnect();
+  }, []);
+
+  return settings;
+}
+
+function requestProjectOpen(projectId: string) {
+  window.dispatchEvent(new CustomEvent(PROJECT_MODAL_OPEN_EVENT, { detail: { projectId } }));
+}
+
+function CountUp({
+  value,
+  motionDisabled,
+  motionSettings,
+}: {
+  value: number;
+  motionDisabled: boolean;
+  motionSettings: MotionSettings;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.6 });
+  const count = useMotionValue(motionDisabled ? value : 0);
+  const display = useTransform(count, (current) => String(Math.round(current)));
+
+  useEffect(() => {
+    if (!inView) return undefined;
+    if (motionDisabled) {
+      count.set(value);
+      return undefined;
+    }
+
+    const controls = animate(count, value, {
+      duration: motionSettings.slowSeconds * motionSettings.motionScale,
+      ease: motionSettings.ease,
+    });
+    return () => controls.stop();
+  }, [count, inView, motionDisabled, motionSettings, value]);
+
+  return <motion.span ref={ref}>{motionDisabled ? value : display}</motion.span>;
+}
+
+function TerminalProfile({
+  motionDisabled,
+  motionScale,
+}: {
+  motionDisabled: boolean;
+  motionScale: number;
+}) {
+  const cardRef = useRef<HTMLElement>(null);
+  const isInView = useInView(cardRef, { once: true, amount: 0.25 });
+  const [typedCharacters, setTypedCharacters] = useState(
+    motionDisabled ? terminalCharacterCount : 0,
+  );
+  const [cursorVisible, setCursorVisible] = useState(true);
+  const typingStarted = useRef(false);
+  const baseDurationMs = readSeconds(getComputedStyle(document.documentElement), "--dur-fast") * 1000;
+  const typingTiming = useRef({ characterMs: 0, linePauseMs: 0 });
+  typingTiming.current = {
+    characterMs: baseDurationMs / 18 * motionScale,
+    linePauseMs: baseDurationMs / 32 * motionScale,
+  };
+  const typingComplete = typedCharacters >= terminalCharacterCount;
+
+  useEffect(() => {
+    if (motionDisabled) {
+      typingStarted.current = true;
+      setTypedCharacters(terminalCharacterCount);
+      return undefined;
+    }
+    if (!isInView || typingStarted.current) return undefined;
+
+    typingStarted.current = true;
+    let currentCharacter = 0;
+    let timeout = 0;
+    const typeNextCharacter = () => {
+      currentCharacter += 1;
+      setTypedCharacters(currentCharacter);
+      if (currentCharacter >= terminalCharacterCount) return;
+
+      const linePause = terminalLineEnds.has(currentCharacter)
+        ? typingTiming.current.linePauseMs
+        : 0;
+      timeout = window.setTimeout(
+        typeNextCharacter,
+        typingTiming.current.characterMs + linePause,
+      );
+    };
+
+    timeout = window.setTimeout(typeNextCharacter, typingTiming.current.characterMs);
+    return () => window.clearTimeout(timeout);
+  }, [isInView, motionDisabled]);
+
+  useEffect(() => {
+    if (!typingComplete || motionDisabled) {
+      setCursorVisible(true);
+      return undefined;
+    }
+
+    const blinkInterval = readSeconds(
+      getComputedStyle(document.documentElement),
+      "--dur-main",
+    ) * 1000 * motionScale;
+    const timer = window.setInterval(() => setCursorVisible((visible) => !visible), blinkInterval);
+    return () => window.clearInterval(timer);
+  }, [motionDisabled, motionScale, typingComplete]);
+
+  const renderLines = (characterLimit: number, includeCursor: boolean) => {
+    let offset = 0;
+    return terminalLines.map((line, lineIndex) => {
+      const lineLength = line.parts.reduce(
+        (count, part) => count + (part.typewriter ? part.text.length : 0),
+        0,
+      );
+      const lineStarted = lineLength === 0
+        ? offset > 0 && characterLimit >= offset
+        : characterLimit > offset;
+      let animatedOffset = offset;
+      const parts = line.parts.map((part, partIndex) => {
+        let text = "";
+        if (part.typewriter) {
+          const visibleCharacters = Math.max(
+            0,
+            Math.min(part.text.length, characterLimit - animatedOffset),
+          );
+          text = part.text.slice(0, visibleCharacters);
+          animatedOffset += part.text.length;
+        } else {
+          const partVisible = animatedOffset === offset
+            ? lineStarted
+            : characterLimit >= animatedOffset;
+          if (partVisible) text = part.text;
+        }
+        return text ? (
+          <span className={`about-terminal-${part.tone}`} key={`${line.id}-${partIndex}`}>
+            {text}
           </span>
-          <span className="about-marquee-separator" aria-hidden="true">◆</span>
+        ) : null;
+      });
+      offset += lineLength;
+
+      return (
+        <div
+          className="about-terminal-line"
+          key={line.id}
+          style={{ visibility: lineStarted ? "visible" : "hidden" }}
+        >
+          {parts}
+          {includeCursor && typingComplete && lineIndex === terminalLines.length - 1 && (
+            <span
+              aria-hidden="true"
+              className="about-terminal-cursor"
+              style={{ opacity: cursorVisible ? 1 : 0 }}
+            />
+          )}
+        </div>
+      );
+    });
+  };
+
+  return (
+    <aside ref={cardRef} aria-label={about.profileCardLabel} className="about-terminal-card">
+      <header aria-hidden="true" className="about-terminal-header">
+        <span className="about-terminal-dots">
+          <span />
+          <span />
+          <span />
         </span>
-      ))}
+        <span className="about-terminal-filename">{about.terminal.fileName}</span>
+        <span aria-hidden="true" />
+      </header>
+
+      {about.photo && (
+        <div className="about-terminal-photo-row">
+          <img
+            src={about.photo}
+            alt={`${introProfile.fullName} portrait`}
+            className="about-terminal-photo"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      )}
+
+      <p className="sr-only">{terminalPlainText}</p>
+      <div className="about-terminal-body">
+        <div aria-hidden="true" className="about-terminal-measure">
+          {renderLines(terminalCharacterCount, false)}
+        </div>
+        <div
+          aria-hidden="true"
+          className="about-terminal-output"
+          data-typing-complete={typingComplete ? "true" : "false"}
+        >
+          {renderLines(typedCharacters, true)}
+        </div>
+      </div>
+
+      <footer className="about-terminal-footer">
+        <div className="about-terminal-location">
+          <MapPin size={14} aria-hidden="true" />
+          <span>{introProfile.location}</span>
+        </div>
+        <nav aria-label={about.accessibility.profileLinks} className="about-terminal-links">
+          {socialLinks.map(({ href, label, renderIcon }) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={label}
+              title={label}
+              className="about-terminal-link"
+            >
+              <span aria-hidden="true">{renderIcon()}</span>
+            </a>
+          ))}
+        </nav>
+      </footer>
+    </aside>
+  );
+}
+
+function PathNode({
+  progress,
+  threshold,
+  isCurrent,
+  motionDisabled,
+  motionSettings,
+}: {
+  progress: MotionValue<number>;
+  threshold: number;
+  isCurrent: boolean;
+  motionDisabled: boolean;
+  motionSettings: MotionSettings;
+}) {
+  const start = Math.max(0, threshold - 0.04);
+  const end = Math.min(1, threshold + 0.04);
+  const fillOpacity = useTransform(progress, [start, end], [0, 1]);
+  const reachedRef = useRef(motionDisabled || progress.get() >= threshold);
+  const [reached, setReached] = useState(reachedRef.current);
+
+  useMotionValueEvent(progress, "change", (value) => {
+    if (value >= threshold && !reachedRef.current) {
+      reachedRef.current = true;
+      setReached(true);
+    }
+  });
+
+  const opacity = motionDisabled || (reached && !isCurrent)
+    ? 1
+    : reached
+      ? undefined
+      : fillOpacity;
+
+  return (
+    <span
+      aria-hidden="true"
+      className={`about-path-node${isCurrent ? " about-path-node-current" : ""}`}
+      style={{ borderColor: motionDisabled || reached ? "var(--accent)" : "var(--border-strong)" }}
+    >
+      <motion.span
+        className="about-path-node-fill"
+        style={{ opacity, backgroundColor: "var(--accent)" }}
+        animate={!motionDisabled && isCurrent && reached ? { opacity: [0.55, 1, 0.55] } : undefined}
+        transition={!motionDisabled && isCurrent && reached ? {
+          duration: motionSettings.pulseSeconds * motionSettings.motionScale,
+          repeat: Infinity,
+          ease: motionSettings.ease,
+        } : undefined}
+      />
     </span>
   );
 }
 
-function MarqueeStyleRules() {
-  return (
-    <style>{`
-      @keyframes about-marquee-forward {
-        from { transform: translateX(0); }
-        to { transform: translateX(-50%); }
-      }
-      @keyframes about-marquee-backward {
-        from { transform: translateX(-50%); }
-        to { transform: translateX(0); }
-      }
-      #about .about-marquee-track {
-        animation-timing-function: linear;
-        animation-iteration-count: infinite;
-        will-change: transform;
-      }
-      #about .about-marquee-forward { animation-name: about-marquee-forward; }
-      #about .about-marquee-backward { animation-name: about-marquee-backward; }
-      #about .about-marquee-sequence {
-        display: flex;
-        align-items: center;
-      }
-      #about .about-marquee-group {
-        display: inline-flex;
-        flex: none;
-        align-items: center;
-      }
-      #about .about-marquee-item {
-        cursor: default;
-        transition:
-          color 0.3s cubic-bezier(0.76, 0, 0.24, 1),
-          -webkit-text-stroke-color 0.3s cubic-bezier(0.76, 0, 0.24, 1);
-      }
-      #about .about-marquee-sequence-outline .about-marquee-item {
-        color: transparent;
-        -webkit-text-stroke: 1px var(--theme-primary-light);
-      }
-      #about .about-marquee-sequence-fill .about-marquee-item {
-        color: var(--theme-primary);
-        -webkit-text-stroke: 0;
-      }
-      #about .about-marquee-track {
-        --about-marquee-duration: 50s;
-        animation-duration: var(--about-marquee-duration);
-      }
-      #about .about-marquee-separator {
-        margin: 0 0.48em;
-        font-size: 0.23em;
-        -webkit-text-stroke: 0;
-      }
-      #about .about-marquee-sequence-outline .about-marquee-separator {
-        color: var(--theme-primary-light);
-      }
-      #about .about-marquee-sequence-fill .about-marquee-separator {
-        color: var(--theme-primary);
-      }
-      #about .about-marquee-sequence-outline .about-marquee-item:hover,
-      #about .about-marquee-sequence-outline .about-marquee-item:focus-visible {
-        color: var(--theme-primary);
-        -webkit-text-stroke: 0;
-      }
-      #about .about-marquee-sequence-fill .about-marquee-item:hover,
-      #about .about-marquee-sequence-fill .about-marquee-item:focus-visible {
-        color: transparent;
-        -webkit-text-stroke: 1px var(--theme-primary-light);
-      }
-      #about .about-marquee-sequence-outline:has(.about-marquee-item:hover) .about-marquee-separator,
-      #about .about-marquee-sequence-outline:has(.about-marquee-item:focus-visible) .about-marquee-separator {
-        color: var(--theme-primary);
-      }
-      #about .about-marquee-sequence-fill:has(.about-marquee-item:hover) .about-marquee-separator,
-      #about .about-marquee-sequence-fill:has(.about-marquee-item:focus-visible) .about-marquee-separator {
-        color: var(--theme-primary-light);
-      }
-      #about .about-marquee:hover .about-marquee-track,
-      #about .about-marquee:focus-within .about-marquee-track {
-        animation-play-state: paused;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        #about .about-marquee-track {
-          animation: none;
-          transform: none;
-          will-change: auto;
-        }
-      }
-    `}</style>
-  );
-}
-
-function RevealedWord({
-  text,
-  accent,
-  progress,
-  range,
-  complete,
-}: {
-  text: string;
-  accent?: boolean;
-  progress: MotionValue<number>;
-  range: [number, number];
-  complete: boolean;
-}) {
-  const opacity = useTransform(progress, range, [0.28, 1]);
-  const y = useTransform(progress, range, [3, 0]);
-  const underline = useTransform(progress, range, [0, 1]);
-
-  return (
-    <motion.span
-      style={{ opacity: complete ? 1 : opacity, y: complete ? 0 : y }}
-      className={`relative mr-[0.28em] inline-block ${accent ? "text-gradient" : "text-(--text-primary)"}`}
-    >
-      {text}
-      {accent && (
-        <motion.span
-          aria-hidden="true"
-          style={{ scaleX: complete ? 1 : underline }}
-          className="absolute -bottom-[0.08em] left-0 h-[2px] w-full origin-left rounded-full bg-(--theme-primary)"
-        />
-      )}
-    </motion.span>
-  );
-}
-
-function RevealingStatement() {
-  const ref = useRef<HTMLParagraphElement>(null);
-  const completedRef = useRef(false);
-  const [complete, setComplete] = useState(false);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start 85%", "end 50%"],
-  });
-
-  useMotionValueEvent(scrollYProgress, "change", (value) => {
-    if (value >= 1 && !completedRef.current) {
-      completedRef.current = true;
-      setComplete(true);
-    }
-  });
-
-  return (
-    <p
-      ref={ref}
-      className="about-statement min-w-0 font-display font-medium tracking-tight text-[clamp(1.5rem,2vw,1.75rem)] leading-[1.3] max-[639px]:text-[clamp(1.15rem,5.2vw,1.5rem)] max-[639px]:leading-[1.35]"
-    >
-      {statementWords.map((word, index) => (
-        <RevealedWord
-          key={`${word.text}-${index}`}
-          text={word.text}
-          accent={word.accent}
-          progress={scrollYProgress}
-          range={[index / statementWords.length, Math.min(1, (index + 1) / statementWords.length)]}
-          complete={complete}
-        />
-      ))}
-    </p>
-  );
-}
-
-function StaticStatement() {
-  return (
-    <p
-      className="about-statement min-w-0 font-display font-medium tracking-tight text-(--text-primary) text-[clamp(1.5rem,2vw,1.75rem)] leading-[1.3] max-[639px]:text-[clamp(1.15rem,5.2vw,1.5rem)] max-[639px]:leading-[1.35]"
-    >
-      {ABOUT_CONFIG.statement.map((segment, index) => (
-        <span key={index} className={"accent" in segment && segment.accent ? "text-gradient" : undefined}>
-          {segment.text}
-        </span>
-      ))}
-    </p>
-  );
-}
-
-function StatusCard({ reducedMotion }: { reducedMotion: boolean }) {
-  return (
-    <div
-      className="about-status-card flex min-w-0 flex-col gap-1.5 rounded-2xl border p-3.5 sm:p-3"
-      style={{
-        borderColor: "color-mix(in srgb, var(--theme-primary) 22%, var(--glass-border))",
-        backgroundColor: "color-mix(in srgb, var(--theme-primary) 5%, var(--theme-bg-darkest))",
-        backgroundImage: "radial-gradient(color-mix(in srgb, var(--theme-primary) 10%, transparent) 1px, transparent 1px)",
-        backgroundSize: "16px 16px",
-        boxShadow: "inset 0 0 28px color-mix(in srgb, var(--theme-primary) 5%, transparent)",
-      }}
-    >
-      <style>{`
-        #about .about-status-card {
-          transition: border-color 220ms ease, box-shadow 220ms ease;
-        }
-        #about .about-status-card:hover {
-          border-color: color-mix(in srgb, var(--theme-primary) 48%, var(--glass-border));
-          box-shadow: inset 0 0 28px color-mix(in srgb, var(--theme-primary) 8%, transparent),
-            0 0 18px color-mix(in srgb, var(--theme-primary) 14%, transparent);
-        }
-      `}</style>
-      <div className="flex items-center justify-between gap-3">
-        <p className="min-w-0 font-mono text-xs font-semibold tracking-[0.18em] text-(--text-secondary) max-[639px]:text-[13px]">
-          {ABOUT_CONFIG.statusCard.label}
-        </p>
-        <div className="flex min-w-0 items-center gap-2">
-          <motion.span
-            aria-hidden="true"
-            animate={reducedMotion ? undefined : { opacity: [0.65, 1, 0.65], scale: [0.9, 1, 0.9] }}
-            transition={reducedMotion ? undefined : { duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-            className="h-2 w-2 shrink-0 rounded-full bg-(--theme-success)"
-          />
-          <p className="min-w-0 text-wrap-balance text-right font-display text-[15px] font-semibold leading-snug text-(--text-primary) max-[639px]:text-sm">
-            {ABOUT_CONFIG.statusCard.status}
-          </p>
-        </div>
-      </div>
-
-      <div className="space-y-1.5">
-        {ABOUT_CONFIG.statusCard.info.map((item) => {
-          const Icon = item.icon === "code" ? Code2 : item.icon === "sparkles" ? Sparkles : MapPin;
-          return (
-            <div
-              key={item.label}
-              className="flex min-w-0 items-center gap-2"
-            >
-              <span
-                className="grid h-5 w-5 shrink-0 place-items-center rounded-md"
-                style={{ backgroundColor: "color-mix(in srgb, var(--theme-primary) 10%, transparent)" }}
-              >
-                <Icon size={14} aria-hidden="true" className="text-(--theme-primary-light)" />
-              </span>
-              <p className="min-w-0 font-display text-sm leading-snug text-(--text-primary) max-[639px]:text-[13px]">
-                <span className="font-mono text-xs font-medium text-(--text-secondary) max-[639px]:text-[13px]">
-                  {item.label}:
-                </span>{" "}
-                <span className="text-[15px]">
-                  {item.value}
-                </span>
-              </p>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function ProjectCount({ reducedMotion }: { reducedMotion: boolean }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.6 });
-  const count = useMotionValue(0);
-  const display = useTransform(count, (value) => String(Math.round(value)).padStart(2, "0"));
-
-  useEffect(() => {
-    if (!inView || reducedMotion) return;
-    const controls = animate(count, PROJECT_COUNT, { duration: 0.75, ease: "easeOut" });
-    return () => controls.stop();
-  }, [count, inView, reducedMotion]);
-
-  useEffect(() => {
-    if (inView && reducedMotion) count.set(PROJECT_COUNT);
-  }, [count, inView, reducedMotion]);
-
-  return <motion.span ref={ref}>{reducedMotion ? String(PROJECT_COUNT).padStart(2, "0") : display}</motion.span>;
-}
-
-function StatTiles({ reducedMotion }: { reducedMotion: boolean }) {
-  const tiles = [
-    {
-      label: ABOUT_CONFIG.stats.projects,
-      value: <ProjectCount reducedMotion={reducedMotion} />,
-      caption: ABOUT_CONFIG.stats.projectsCaption,
-    },
-    {
-      label: ABOUT_CONFIG.stats.coreStackLabel,
-      value: ABOUT_CONFIG.stats.coreStack,
-      caption: ABOUT_CONFIG.stats.coreStackCaption,
-    },
-    {
-      label: ABOUT_CONFIG.stats.basedInLabel,
-      value: ABOUT_CONFIG.stats.basedIn,
-      caption: ABOUT_CONFIG.stats.basedInCaption,
-    },
-  ];
-
-  return (
-    <div
-      className="about-stat-grid grid min-w-0 grid-cols-1 items-stretch gap-2 sm:grid-cols-3"
-      aria-label={ABOUT_CONFIG.accessibility.profileHighlights}
-    >
-      <style>{`
-        #about .about-stat-value {
-          font-size: clamp(1.35rem, 2.6vw, 2.1rem);
-          line-height: 1.1;
-          letter-spacing: -0.045em;
-          min-width: 0;
-          overflow-wrap: anywhere;
-          text-wrap: balance;
-        }
-        #about .about-stat-caption {
-          min-width: 0;
-          overflow-wrap: anywhere;
-          text-wrap: balance;
-          transform: scaleX(0.9);
-          transform-origin: left center;
-        }
-        @media (max-width: 639px) {
-          #about .about-stat-value {
-            font-size: clamp(1.15rem, 5.4vw, 1.5rem);
-          }
-          #about .about-stat-tile {
-            padding: 12px 14px;
-          }
-          #about .about-stat-caption {
-            transform: none;
-          }
-        }
-        @media (min-width: 640px) and (max-width: 1023px) {
-          #about .about-stat-value {
-            font-size: clamp(1.1rem, 2.8vw, 1.6rem);
-          }
-        }
-      `}</style>
-      {tiles.map((tile) => (
-        <div
-          key={tile.label}
-          className="about-stat-tile flex h-full min-w-0 flex-col gap-1.5 rounded-xl border px-3.5 py-3 sm:gap-2 sm:p-4"
-          style={{
-            borderColor: "color-mix(in srgb, var(--theme-primary) 18%, var(--glass-border))",
-            borderTopWidth: "2px",
-            borderTopColor: "var(--theme-primary)",
-            backgroundColor: "color-mix(in srgb, var(--theme-primary) 4%, var(--theme-bg-darkest))",
-          }}
-        >
-          <p className="font-mono text-xs font-medium tracking-[0.1em] text-(--text-secondary)">
-            {tile.label}
-          </p>
-          <p className="about-stat-value min-w-0 font-display font-bold tabular-nums text-(--text-primary)">
-            {tile.value}
-          </p>
-          <p className="about-stat-caption mt-auto font-mono text-xs text-(--text-secondary)">
-            {tile.caption}
-          </p>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function JourneyTimeline({ reducedMotion }: { reducedMotion: boolean }) {
-  return (
-    <div className="min-w-0">
-      <h3 className="font-display text-xl font-bold text-(--text-primary) max-[639px]:text-lg sm:text-2xl">
-        {ABOUT_CONFIG.journeyTitle}
-      </h3>
-      <ol className="mt-5 grid" style={{ rowGap: "clamp(14px, 2.4svh, 24px)" }}>
-        {ABOUT_CONFIG.journey.map((item, index) => {
-          const current = "current" in item && item.current;
-          const nextItem = ABOUT_CONFIG.journey[index + 1];
-          const nextCurrent = nextItem && "current" in nextItem && nextItem.current;
-
-          return (
-            <motion.li
-              key={item.label}
-              initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-              whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: reducedMotion ? 0 : 0.35, delay: reducedMotion ? 0 : index * 0.1, ease: "easeOut" }}
-              className="grid min-w-0 grid-cols-[32px_minmax(0,1fr)] items-stretch gap-3"
-            >
-              <div className="relative">
-                {!current && index < ABOUT_CONFIG.journey.length - 1 && (
-                  <motion.span
-                    aria-hidden="true"
-                    initial={reducedMotion ? false : { scaleY: 0 }}
-                    whileInView={reducedMotion ? undefined : { scaleY: 1 }}
-                    viewport={{ once: true, amount: 0.3 }}
-                    transition={{ duration: reducedMotion ? 0 : 0.75, ease: "easeOut" }}
-                    className="absolute left-[15px] top-2 z-0 w-0.5 origin-top rounded-full"
-                    style={{
-                      height: `calc(100% + clamp(14px, 2.4svh, 24px)${nextCurrent ? " + 8px" : ""})`,
-                      backgroundImage: "linear-gradient(to bottom, var(--theme-primary), var(--theme-success))",
-                    }}
-                  />
-                )}
-                <motion.span
-                  aria-hidden="true"
-                  className={`absolute left-2 z-10 grid h-4 w-4 place-items-center rounded-full border-2 ${
-                    current ? "top-2" : "top-0"
-                  }`}
-                  animate={current && !reducedMotion ? { scale: [1, 1.18, 1], opacity: [0.7, 1, 0.7] } : undefined}
-                  transition={current && !reducedMotion ? { duration: 1.8, repeat: Infinity, ease: "easeInOut" } : undefined}
-                  style={{
-                    borderColor: current ? "var(--theme-success)" : "var(--theme-primary)",
-                    backgroundColor: "var(--theme-bg-darkest)",
-                  }}
-                >
-                  {current ? (
-                    <span className="h-1.5 w-1.5 rounded-full bg-(--theme-success)" />
-                  ) : (
-                    <Check size={9} aria-hidden="true" className="text-(--theme-primary)" />
-                  )}
-                </motion.span>
-              </div>
-              <div
-                className={`about-journey-content min-w-0 wrap-anywhere ${current ? "rounded-xl border p-3" : ""}`}
-                style={current ? {
-                  borderColor: "color-mix(in srgb, var(--theme-success) 24%, var(--glass-border))",
-                  backgroundColor: "color-mix(in srgb, var(--theme-success) 5%, var(--theme-bg-darkest))",
-                } : undefined}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <p className="min-w-0 font-mono text-xs font-medium uppercase tracking-[0.14em] text-(--text-secondary)">
-                    {item.label}
-                  </p>
-                  {current && (
-                    <span className="min-w-0 rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold tracking-[0.1em] text-(--theme-success) max-[639px]:text-xs" style={{ borderColor: "color-mix(in srgb, var(--theme-success) 40%, var(--glass-border))" }}>
-                      NOW
-                    </span>
-                  )}
-                </div>
-                <h4 className="mt-1 min-w-0 font-display text-base font-semibold leading-snug text-(--text-primary) max-[639px]:text-[15px]">
-                  {item.title}
-                </h4>
-                {item.subtitle && (
-                  <p className="mt-1 min-w-0 text-sm leading-relaxed text-(--text-secondary) max-[639px]:text-[13px]">
-                    {item.subtitle}
-                  </p>
-                )}
-                {item.meta.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {item.meta.map((meta) => (
-                      <span key={meta} className="min-w-0 wrap-anywhere rounded-md border px-2 py-1 font-mono text-xs text-(--text-secondary)" style={{ borderColor: "var(--glass-border)" }}>
-                        {meta}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </motion.li>
-          );
-        })}
-      </ol>
-    </div>
-  );
-}
-
-function AnimatedMarquee() {
-  const maskImage = "linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%)";
-
-  return (
-    <div role="region" className="about-marquee min-w-0 overflow-hidden border-y py-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--theme-primary-light) sm:py-6" style={{ borderColor: "var(--glass-border)", maskImage, WebkitMaskImage: maskImage }} tabIndex={0} aria-label={ABOUT_CONFIG.accessibility.marquee}>
-      <p className="sr-only">{ABOUT_CONFIG.marqueeText}</p>
-      <MarqueeStyleRules />
-      <div
-        aria-hidden="true"
-        className={`about-marquee-track about-marquee-forward flex w-max whitespace-nowrap ${MARQUEE_FONT_CLASS} font-display font-extrabold leading-none`}
-      >
-        <MarqueeSequence row="outline" />
-        <MarqueeSequence row="outline" />
-      </div>
-      <div
-        aria-hidden="true"
-        className={`about-marquee-track about-marquee-backward mt-1 flex w-max whitespace-nowrap sm:mt-3 ${MARQUEE_FONT_CLASS} font-display font-extrabold leading-none`}
-      >
-        <MarqueeSequence row="fill" />
-        <MarqueeSequence row="fill" />
-      </div>
-    </div>
-  );
-}
-
-function StaticMarquee() {
-  const text = ABOUT_CONFIG.marqueeText.trim();
-  const maskImage = "linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%)";
-
-  return (
-    <div className="about-marquee min-w-0 overflow-hidden border-y py-4 sm:py-6" style={{ borderColor: "var(--glass-border)", maskImage, WebkitMaskImage: maskImage }}>
-      <p className="sr-only">{text}</p>
-      <MarqueeStyleRules />
-      <div aria-hidden="true" className={`space-y-1 break-words font-display font-extrabold leading-none ${MARQUEE_FONT_CLASS}`}>
-        <div className="about-marquee-static-row about-marquee-sequence-outline"><MarqueeSequence row="outline" /></div>
-        <div className="about-marquee-static-row about-marquee-sequence-fill"><MarqueeSequence row="fill" /></div>
-      </div>
-    </div>
-  );
-}
-
-function ScrollMarquee({ reducedMotion }: { reducedMotion: boolean }) {
-  return reducedMotion ? <StaticMarquee /> : <AnimatedMarquee />;
-}
-
-function scrollToAnchor(
-  event: MouseEvent<HTMLAnchorElement>,
-  id: string,
-  reducedMotion: boolean,
-) {
-  const target = document.getElementById(id);
+function scrollToProjects(event: MouseEvent<HTMLAnchorElement>, motionDisabled: boolean) {
+  const target = document.getElementById("projects");
   if (!target) return;
   event.preventDefault();
-  target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+  target.scrollIntoView({ behavior: motionDisabled ? "auto" : "smooth", block: "start" });
 }
 
 export default function About() {
-  const reducedMotion = useReducedMotion() ?? false;
+  const prefersReducedMotion = useReducedMotion() ?? false;
+  const motionSettings = useMotionSettings();
+  const motionDisabled = prefersReducedMotion || motionSettings.motionScale === 0;
+  const pathRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: pathRef,
+    offset: ["start 82%", "end 48%"],
+  });
+  const headlineIndex = about.headline.indexOf(about.headlineAccent);
+  const headlineBefore = headlineIndex < 0 ? about.headline : about.headline.slice(0, headlineIndex);
+  const headlineAfter = headlineIndex < 0 ? "" : about.headline.slice(headlineIndex + about.headlineAccent.length);
+
+  const reveal = (index: number) => ({
+    initial: motionDisabled ? false : { opacity: 0, y: 16 },
+    whileInView: motionDisabled ? undefined : { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.15 },
+    transition: {
+      duration: motionDisabled ? 0 : motionSettings.mainSeconds * motionSettings.motionScale,
+      delay: motionDisabled ? 0 : index * motionSettings.staggerSeconds * motionSettings.motionScale,
+      ease: motionSettings.ease,
+    },
+  });
 
   return (
-    <section
-      id="about"
-      aria-labelledby="about-heading"
-      className="relative w-full overflow-hidden pt-5 md:pt-20"
-      style={{ paddingBottom: "clamp(2rem, 3vw, 2.5rem)" }}
-    >
+    <section id="about" aria-labelledby="about-heading" className="about-profile-section">
       <style>{`
-        #about .about-content-grid {
-          row-gap: clamp(32px, 5svh, 56px);
+        #about {
+          scroll-margin-top: calc(var(--sticky-header-offset) + var(--s2));
+          padding-block: var(--section-py);
         }
-        #about .about-content-grid > *,
-        #about .about-content-grid .grid {
+        #about .about-layout {
+          display: grid;
+          grid-template-columns: 360px minmax(0, 1fr);
+          column-gap: 56px;
+          row-gap: var(--s2);
           min-width: 0;
         }
-        #about .about-content-grid :is(.about-statement, #about-heading, p, h2, h3, h4, a, span) {
+        #about .about-heading {
+          grid-column: 2;
           min-width: 0;
+        }
+        #about .about-terminal-card {
+          grid-column: 1;
+          grid-row: 1 / span 2;
+          position: sticky;
+          top: calc(var(--sticky-header-offset) + var(--s3));
+          align-self: start;
+          display: flex;
+          width: 360px;
+          max-width: 100%;
+          flex-direction: column;
+          min-width: 0;
+          overflow: clip;
+          border: 1px solid var(--border);
+          border-radius: var(--radius-lg);
+          background: var(--bg-elevated);
+        }
+        #about .about-terminal-header {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+          height: 40px;
+          flex: none;
+          align-items: center;
+          padding-inline: var(--s2);
+          border-bottom: 1px solid var(--border);
+          background: var(--bg-subtle);
+        }
+        #about .about-terminal-dots {
+          display: flex;
+          align-items: center;
+          gap: var(--s1);
+        }
+        #about .about-terminal-dots > span {
+          width: 10px;
+          height: 10px;
+          border-radius: var(--radius-pill);
+          background: var(--fg-subtle);
+        }
+        #about .about-terminal-filename {
+          color: color-mix(in srgb, var(--fg-subtle) 40%, var(--fg-muted));
+          font-family: var(--font-mono);
+          font-size: 12px;
+          text-align: center;
+        }
+        #about .about-terminal-photo-row {
+          display: flex;
+          padding: var(--s2) 20px;
+          border-bottom: 1px solid var(--border);
+          background: var(--bg-elevated);
+        }
+        #about .about-terminal-photo {
+          display: block;
+          width: 72px;
+          height: 72px;
+          aspect-ratio: 1;
+          border-radius: var(--radius-pill);
+          border: 1px solid var(--border);
+          object-fit: cover;
+        }
+        #about .about-terminal-body {
+          display: grid;
+          box-sizing: border-box;
+          min-height: 300px;
+          padding: 20px;
+          color: var(--fg);
+          font-family: var(--font-mono);
+          font-size: 13px;
+          line-height: 1.7;
+          font-variant-numeric: tabular-nums;
+        }
+        #about .about-terminal-measure,
+        #about .about-terminal-output {
+          grid-area: 1 / 1;
+          min-width: 0;
+        }
+        #about .about-terminal-measure {
+          visibility: hidden;
+        }
+        #about .about-terminal-line {
+          min-width: 0;
+          white-space: pre-wrap;
           overflow-wrap: anywhere;
         }
-        #about .about-content-grid :is(.about-status-card, .about-stat-tile, .about-journey-content),
-        #about .about-content-grid :is(.about-status-card, .about-stat-tile, .about-journey-content) :is(p, h2, h3, h4, span) {
+        #about .about-terminal-prompt,
+        #about .about-terminal-value,
+        #about .about-terminal-status-dot {
+          color: var(--accent);
+        }
+        #about .about-terminal-command {
+          color: var(--fg);
+        }
+        #about .about-terminal-key {
+          color: var(--fg-muted);
+        }
+        #about .about-terminal-syntax {
+          color: color-mix(in srgb, var(--fg-subtle) 40%, var(--fg-muted));
+        }
+        #about .about-terminal-status-dot {
+          font-size: 8px;
+        }
+        #about .about-terminal-cursor {
+          display: inline-block;
+          width: 8px;
+          height: 16px;
+          margin-left: var(--s1);
+          vertical-align: text-bottom;
+          background: var(--accent);
+        }
+        #about .about-terminal-footer {
+          display: flex;
           min-width: 0;
+          align-items: center;
+          justify-content: space-between;
+          gap: var(--s1);
+          padding: 14px 20px;
+          border-top: 1px solid var(--border);
+          background: var(--bg-subtle);
+        }
+        #about .about-terminal-location,
+        #about .about-terminal-links {
+          display: flex;
+          min-width: 0;
+          align-items: center;
+        }
+        #about .about-terminal-location {
+          gap: var(--s1);
+          color: var(--fg-muted);
+          font-family: var(--font-mono);
+          font-size: 12px;
           overflow-wrap: anywhere;
         }
-        #about .about-content-grid :is(.about-statement, #about-heading, .about-stat-value, .about-journey-content h4) {
+        #about .about-terminal-links {
+          flex: none;
+          flex-wrap: nowrap;
+          gap: var(--s1);
+        }
+        #about .about-terminal-link {
+          display: grid;
+          width: 36px;
+          height: 36px;
+          flex: none;
+          place-items: center;
+          border: 1px solid var(--border);
+          border-radius: var(--radius-pill);
+          color: var(--fg-muted);
+          transition:
+            border-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-main),
+            color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-main);
+        }
+        #about .about-terminal-link:hover,
+        #about .about-terminal-link:focus-visible {
+          border-color: var(--accent);
+          color: var(--accent);
+        }
+        #about .about-focus-title {
+          font-weight: var(--font-display-weight);
+        }
+        #about .about-main {
+          grid-column: 2;
+          display: flex;
+          min-width: 0;
+          flex-direction: column;
+          gap: var(--s4);
+        }
+        #about .about-eyebrow {
+          display: flex;
+          align-items: center;
+          gap: var(--s2);
+          color: var(--accent);
+          font-family: var(--font-mono);
+          font-size: 12px;
+          line-height: 1.5;
+          text-transform: uppercase;
+          letter-spacing: 0.12em;
+        }
+        #about .about-eyebrow-line {
+          width: var(--s3);
+          height: 1px;
+          flex: none;
+          background: var(--accent);
+        }
+        #about .about-headline {
+          margin-top: var(--s2);
+          color: var(--fg);
+          font-family: var(--font-display);
+          font-size: clamp(34px, 4.4vw, 60px);
+          font-weight: var(--font-display-weight);
+          line-height: 1.05;
           text-wrap: balance;
         }
-        @media (max-width: 639px) {
-          #about .about-content-grid {
-            row-gap: clamp(20px, 3.5svh, 32px);
+        #about .about-headline-accent {
+          color: var(--accent);
+        }
+        #about .about-story {
+          max-width: 62ch;
+          color: var(--fg-muted);
+          font-family: var(--font-body);
+          font-size: 18px;
+          line-height: 1.65;
+        }
+        #about .about-section-label {
+          margin-bottom: var(--s2);
+          color: color-mix(in srgb, var(--fg-subtle) 35%, var(--fg-muted));
+          font-family: var(--font-mono);
+          font-size: 12px;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+        }
+        #about .about-focus-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          grid-auto-rows: 1fr;
+          gap: var(--s2);
+        }
+        #about .about-focus-card {
+          display: flex;
+          min-width: 0;
+          flex-direction: column;
+          padding: var(--s2);
+          border: 1px solid var(--border);
+          border-radius: var(--radius-md);
+          background: var(--bg-elevated);
+          transition: border-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-main);
+        }
+        #about .about-focus-card:hover {
+          border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+        }
+        #about .about-focus-number,
+        #about .about-path-label,
+        #about .about-path-period,
+        #about .about-stat-label {
+          color: color-mix(in srgb, var(--fg-subtle) 35%, var(--fg-muted));
+          font-family: var(--font-mono);
+        }
+        #about .about-focus-number {
+          font-size: 12px;
+          font-variant-numeric: tabular-nums;
+        }
+        #about .about-focus-title {
+          margin-top: var(--s2);
+          color: var(--fg);
+          font-family: var(--font-display);
+          font-size: 18px;
+          line-height: 1.25;
+        }
+        #about .about-focus-text {
+          display: -webkit-box;
+          overflow: hidden;
+          margin-top: var(--s1);
+          color: var(--fg-muted);
+          font-family: var(--font-body);
+          font-size: 14.5px;
+          line-height: 1.55;
+          -webkit-box-orient: vertical;
+          -webkit-line-clamp: 4;
+        }
+        #about .about-project-chips {
+          display: flex;
+          flex-wrap: wrap;
+          gap: var(--s1);
+          margin-top: auto;
+          padding-top: var(--s2);
+        }
+        #about .about-project-chip {
+          display: inline-flex;
+          min-height: 36px;
+          max-width: 100%;
+          align-items: center;
+          gap: var(--s1);
+          padding: var(--s1) var(--s2);
+          border: 1px solid var(--border);
+          border-radius: var(--radius-pill);
+          color: var(--fg-muted);
+          font-family: var(--font-mono);
+          font-size: 12px;
+          line-height: 1.25;
+          text-align: left;
+          transition:
+            border-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-main),
+            color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-main);
+        }
+        #about .about-project-chip:hover,
+        #about .about-project-chip:focus-visible {
+          border-color: var(--accent);
+          color: var(--accent);
+        }
+        #about .about-path-timeline {
+          position: relative;
+          min-width: 0;
+          padding-top: 0;
+        }
+        #about .about-path-track {
+          position: absolute;
+          z-index: 0;
+          overflow: hidden;
+          background: var(--border-strong);
+        }
+        #about .about-path-track-horizontal {
+          top: 5px;
+          right: 5px;
+          left: 5px;
+          height: 1px;
+        }
+        #about .about-path-track-vertical {
+          display: none;
+        }
+        #about .about-path-track-fill {
+          display: block;
+          width: 100%;
+          height: 100%;
+          background: var(--accent);
+          transform-origin: left center;
+        }
+        #about .about-path-list {
+          position: relative;
+          z-index: 1;
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: var(--s2);
+          margin: 0;
+          padding: 0;
+          list-style: none;
+        }
+        #about .about-path-item {
+          position: relative;
+          min-width: 0;
+          padding-top: var(--s2);
+        }
+        #about .about-path-node {
+          position: absolute;
+          top: 0;
+          left: 0;
+          display: grid;
+          width: 10px;
+          height: 10px;
+          place-items: center;
+          border: 1px solid var(--border-strong);
+          border-radius: var(--radius-pill);
+          background: var(--bg);
+          transition: border-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-main);
+        }
+        #about .about-path-node-current {
+          width: 10px;
+          height: 10px;
+        }
+        #about .about-path-node-fill {
+          width: 6px;
+          height: 6px;
+          border-radius: var(--radius-pill);
+        }
+        #about .about-path-label {
+          font-size: 11px;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+        }
+        #about .about-path-title {
+          margin-top: var(--s1);
+          color: var(--fg);
+          font-family: var(--font-body);
+          font-size: 15px;
+          font-weight: 600;
+          line-height: 1.4;
+        }
+        #about .about-path-title-current {
+          color: var(--accent);
+        }
+        #about .about-path-meta {
+          margin-top: var(--s1);
+          color: var(--fg-muted);
+          font-family: var(--font-body);
+          font-size: 14px;
+          line-height: 1.5;
+        }
+        #about .about-path-period {
+          margin-top: var(--s1);
+          font-size: 12px;
+          line-height: 1.5;
+        }
+        #about .about-stats {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          border-block: 1px solid var(--border);
+          padding-block: var(--s2);
+        }
+        #about .about-stat {
+          min-width: 0;
+          padding-inline: var(--s2);
+        }
+        #about .about-stat + .about-stat {
+          border-left: 1px solid var(--border);
+        }
+        #about .about-stat-value {
+          color: var(--fg);
+          font-family: var(--font-display);
+          font-size: 40px;
+          font-variant-numeric: tabular-nums;
+          font-weight: var(--font-display-weight);
+          line-height: 1.1;
+        }
+        #about .about-stat-label {
+          margin-top: var(--s1);
+          font-size: 12px;
+          line-height: 1.4;
+        }
+        #about .about-cta {
+          display: flex;
+          flex-wrap: wrap;
+          gap: var(--s1);
+        }
+        #about .about-cta-link {
+          display: inline-flex;
+          min-height: 48px;
+          align-items: center;
+          justify-content: center;
+          gap: var(--s1);
+          padding-inline: var(--s2);
+          border: 1px solid var(--border);
+          border-radius: var(--radius-pill);
+          color: var(--fg);
+          font-family: var(--font-body);
+          font-size: 14px;
+          font-weight: 600;
+          transition:
+            border-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-main),
+            background-color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-main),
+            color calc(var(--dur-fast) * var(--motion-scale)) var(--ease-main);
+        }
+        #about .about-cta-primary {
+          border-color: var(--accent);
+          background: var(--accent);
+          color: var(--accent-fg);
+        }
+        #about .about-cta-primary:hover,
+        #about .about-cta-primary:focus-visible {
+          background: color-mix(in srgb, var(--accent) 82%, var(--bg));
+        }
+        #about .about-cta-secondary:hover,
+        #about .about-cta-secondary:focus-visible {
+          border-color: var(--accent);
+          color: var(--accent);
+        }
+        #about :is(a, button):focus-visible {
+          outline: 2px solid var(--accent);
+          outline-offset: 3px;
+        }
+        @media (max-width: 1023px) {
+          #about .about-layout {
+            display: flex;
+            flex-direction: column;
+            gap: var(--s3);
           }
+          #about .about-heading { order: 1; }
+          #about .about-terminal-card {
+            position: static;
+            order: 2;
+            width: 100%;
+            max-width: none;
+          }
+          #about .about-terminal-body {
+            min-height: auto;
+          }
+          #about .about-main {
+            order: 3;
+            gap: var(--s3);
+          }
+          #about .about-focus-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          #about .about-focus-card:last-child { grid-column: 1 / -1; }
+        }
+        @media (max-width: 639px) {
+          #about .about-layout { gap: var(--s2); }
+          #about .about-heading { order: 1; }
+          #about .about-headline {
+            font-size: clamp(30px, 8.5vw, 36px);
+          }
+          #about .about-terminal-body {
+            font-size: 12.5px;
+          }
+          #about .about-project-chip { min-height: 44px; }
+          #about .about-main {
+            order: 3;
+            gap: var(--s3);
+          }
+          #about .about-focus-grid {
+            grid-template-columns: minmax(0, 1fr);
+          }
+          #about .about-focus-card:last-child { grid-column: auto; }
+          #about .about-path-timeline {
+            padding-top: 0;
+            padding-left: 28px;
+          }
+          #about .about-path-track-horizontal { display: none; }
+          #about .about-path-track-vertical {
+            top: 5px;
+            bottom: 5px;
+            left: 4.5px;
+            display: block;
+            width: 1px;
+          }
+          #about .about-path-track-fill {
+            transform-origin: center top;
+          }
+          #about .about-path-list {
+            grid-template-columns: minmax(0, 1fr);
+            gap: var(--s3);
+          }
+          #about .about-path-item {
+            min-height: 72px;
+            padding-top: 0;
+            padding-left: var(--s2);
+          }
+          #about .about-path-node {
+            top: 5px;
+            left: -28px;
+            transform: translateY(-50%);
+          }
+          #about .about-path-node-current { top: 5px; }
+          #about .about-stats { padding-block: var(--s2); }
+          #about .about-stat { padding-inline: var(--s1); }
+          #about .about-stat-value { font-size: 28px; }
+          #about .about-stat-label { font-size: 11px; }
+          #about .about-cta { flex-direction: column; }
+          #about .about-cta-link { width: 100%; min-width: 0; }
+          #about .about-cta-projects { min-height: 52px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          #about .about-terminal-link,
+          #about .about-focus-card,
+          #about .about-project-chip,
+          #about .about-path-node,
+          #about .about-cta-link { transition: none; }
         }
       `}</style>
-      <div className="relative z-10 mx-auto min-w-0 max-w-[1500px] px-5 md:px-10">
-        <motion.p
-          initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-          whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: reducedMotion ? 0 : 0.35, ease: "easeOut" }}
-          className="mb-6 flex items-center gap-4 font-mono text-xs uppercase tracking-[0.3em] text-gradient"
-        >
-          {ABOUT_CONFIG.sectionLabel}
-          <span className="h-px w-12 bg-(--glass-border)" aria-hidden="true" />
-        </motion.p>
 
-        <div className="about-content-grid grid min-w-0">
-          <div className="grid min-w-0 grid-cols-12 gap-x-5 gap-y-6 lg:gap-x-8">
-            <div className="col-span-12 min-w-0 self-center lg:col-span-7">
-              {reducedMotion ? <StaticStatement /> : <RevealingStatement />}
-            </div>
-            <div className="col-span-12 min-w-0 self-center lg:col-span-5">
-              <StatusCard reducedMotion={reducedMotion} />
-            </div>
-          </div>
+      <div className="mx-auto max-w-[1500px] px-5 md:px-10">
+        <div className="about-layout">
+          <header className="about-heading">
+            <motion.p {...reveal(0)} className="about-eyebrow">
+              <span aria-hidden="true">/</span>
+              {about.eyebrow}
+              <span className="about-eyebrow-line" aria-hidden="true" />
+            </motion.p>
+            <motion.h2 {...reveal(1)} id="about-heading" className="about-headline">
+              {headlineIndex < 0 ? about.headline : (
+                <>
+                  {headlineBefore}
+                  <span className="about-headline-accent">{about.headlineAccent}</span>
+                  {headlineAfter}
+                </>
+              )}
+            </motion.h2>
+          </header>
 
-          <div className="grid min-w-0 grid-cols-12 items-start gap-x-5 gap-y-10 lg:gap-x-8">
-            <div className="col-span-12 min-w-0 lg:col-span-5">
-              <h2 id="about-heading" className="font-display text-[clamp(1.75rem,3.5vw,3rem)] font-bold leading-[1.12] text-(--text-primary) max-[639px]:text-[clamp(1.4rem,6.4vw,1.9rem)]">
-                {ABOUT_CONFIG.heading.before}
-                <span className="text-gradient">{ABOUT_CONFIG.heading.accent}</span>
-                {ABOUT_CONFIG.heading.after}
-              </h2>
-              <p className="mt-4 min-w-0 text-base leading-[1.7] text-(--text-secondary) max-[639px]:text-[0.95rem]">
-                {ABOUT_CONFIG.paragraph}
-              </p>
+          <TerminalProfile
+            motionDisabled={motionDisabled}
+            motionScale={motionSettings.motionScale}
+          />
 
-              <div className="mt-6 flex flex-wrap gap-3">
-                <a
-                  href="#projects"
-                  onClick={(event) => scrollToAnchor(event, "projects", reducedMotion)}
-                  className="inline-flex min-h-10 items-center justify-center rounded-full border px-4 py-2 text-sm font-semibold text-(--text-primary) transition-colors hover:bg-(--theme-bg-darker) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--theme-primary-light) max-[639px]:text-[13px]"
-                  style={{ borderColor: "var(--theme-primary)" }}
-                >
-                  {ABOUT_CONFIG.actions.projects}
-                </a>
-                <a
-                  href="#contact"
-                  onClick={(event) => scrollToAnchor(event, "contact", reducedMotion)}
-                  className="inline-flex min-h-10 items-center justify-center rounded-full border px-4 py-2 text-sm font-semibold text-(--text-primary) transition-colors hover:bg-(--theme-bg-darker) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--theme-primary-light) max-[639px]:text-[13px]"
-                  style={{ borderColor: "var(--glass-border)" }}
-                >
-                  {ABOUT_CONFIG.actions.contact}
-                </a>
-                {ABOUT_CONFIG.cvUrl && (
-                  <a
-                    href={ABOUT_CONFIG.cvUrl}
-                    className="inline-flex min-h-10 items-center justify-center rounded-full border px-4 py-2 text-sm font-semibold text-(--text-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--theme-primary-light) max-[639px]:text-[13px]"
-                    style={{ borderColor: "var(--glass-border)" }}
+          <div className="about-main">
+            <motion.p {...reveal(2)} className="about-story">
+              {about.story}
+            </motion.p>
+
+            <section aria-labelledby="about-focus-heading">
+              <motion.h3 {...reveal(3)} id="about-focus-heading" className="about-section-label">
+                {about.focusHeading}
+              </motion.h3>
+              <div className="about-focus-grid">
+                {focusCards.map((focus, index) => (
+                  <motion.article
+                    key={focus.title}
+                    {...reveal(index + 4)}
+                    className="about-focus-card"
                   >
-                    {ABOUT_CONFIG.actions.cv}
-                  </a>
-                )}
+                    <span className="about-focus-number">{String(index + 1).padStart(2, "0")}</span>
+                    <h4 className="about-focus-title">{focus.title}</h4>
+                    <p className="about-focus-text">{focus.text}</p>
+                    {focus.projectEntries.length > 0 && (
+                      <div className="about-project-chips">
+                        {focus.projectEntries.map((project) => (
+                          <button
+                            key={project.id}
+                            type="button"
+                            aria-label={`${about.focusCardLabel} ${project.title}`}
+                            className="about-project-chip"
+                            onClick={() => requestProjectOpen(project.id)}
+                          >
+                            <span>{project.title}</span>
+                            <ArrowUpRight size={14} aria-hidden="true" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </motion.article>
+                ))}
               </div>
-            </div>
+            </section>
 
-            <div className="col-span-12 min-w-0 lg:col-span-7">
-              <JourneyTimeline reducedMotion={reducedMotion} />
-            </div>
+            <motion.section
+              {...reveal(7)}
+              ref={pathRef}
+              aria-labelledby="about-path-heading"
+              aria-label={about.accessibility.careerPath}
+            >
+              <h3 id="about-path-heading" className="about-section-label">
+                {about.pathHeading}
+              </h3>
+              <div className="about-path-timeline">
+                <div aria-hidden="true" className="about-path-track about-path-track-horizontal">
+                  <motion.span
+                    className="about-path-track-fill"
+                    style={{ scaleX: motionDisabled ? 1 : scrollYProgress }}
+                  />
+                </div>
+                <div aria-hidden="true" className="about-path-track about-path-track-vertical">
+                  <motion.span
+                    className="about-path-track-fill"
+                    style={{ scaleY: motionDisabled ? 1 : scrollYProgress }}
+                  />
+                </div>
+                <ol aria-label={about.accessibility.careerPath} className="about-path-list">
+                  {about.path.map((item, index) => {
+                    const isCurrent = index === about.path.length - 1;
+                    return (
+                      <li key={`${item.label}-${item.title}`} className="about-path-item">
+                        <PathNode
+                          progress={scrollYProgress}
+                          threshold={index / Math.max(about.path.length - 1, 1)}
+                          isCurrent={isCurrent}
+                          motionDisabled={motionDisabled}
+                          motionSettings={motionSettings}
+                        />
+                        <p className="about-path-label">{item.label}</p>
+                        <h4 className={`about-path-title${isCurrent ? " about-path-title-current" : ""}`}>
+                          {item.title}
+                        </h4>
+                        <p className="about-path-meta">{item.meta}</p>
+                        {item.period && <p className="about-path-period">{item.period}</p>}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            </motion.section>
+
+            <motion.section
+              {...reveal(8)}
+              aria-label={about.accessibility.statistics}
+              className="about-stats"
+            >
+              {statistics.map((stat) => (
+                <div className="about-stat" key={stat.label}>
+                  <p className="about-stat-value">
+                    <CountUp value={stat.value} motionDisabled={motionDisabled} motionSettings={motionSettings} />
+                  </p>
+                  <p className="about-stat-label">{stat.label}</p>
+                </div>
+              ))}
+            </motion.section>
+
+            <motion.div {...reveal(9)} className="about-cta">
+              <a
+                href="#projects"
+                onClick={(event) => scrollToProjects(event, motionDisabled)}
+                className="about-cta-link about-cta-primary about-cta-projects"
+              >
+                {about.actions.projects}
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+              {siteProfile.links.email && (
+                <a href={siteProfile.links.email} className="about-cta-link about-cta-secondary">
+                  <Mail size={15} aria-hidden="true" />
+                  {about.actions.email}
+                </a>
+              )}
+            </motion.div>
           </div>
-
-          <StatTiles reducedMotion={reducedMotion} />
-          <ScrollMarquee reducedMotion={reducedMotion} />
         </div>
       </div>
     </section>

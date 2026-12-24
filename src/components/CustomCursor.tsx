@@ -35,16 +35,44 @@ export default function CustomCursor() {
     };
 
     const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") {
+        setHidden(true);
+        setAction(false);
+        return;
+      }
+
       mouseX = event.clientX;
       mouseY = event.clientY;
-      setHidden(false);
       updateTargetState(event.target);
+
+      dotX = mouseX;
+      dotY = mouseY;
+      const position = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
+      if (dotRef.current) {
+        const scale = dotRef.current.classList.contains(styles.hot) ? 0.45 : 1;
+        dotRef.current.style.transform = `${position} scale(${scale})`;
+      }
+      if (actionRef.current) actionRef.current.style.transform = position;
+      trailPositions.forEach((trailPosition, index) => {
+        trailPosition.x = mouseX;
+        trailPosition.y = mouseY;
+        const trail = trailRefs.current[index];
+        if (trail) trail.style.transform = position;
+      });
+      setHidden(false);
     };
     const onPointerOver = (event: PointerEvent) => updateTargetState(event.target);
     const onPointerOut = (event: PointerEvent) => {
       if (event.relatedTarget !== null) return;
       setHidden(true);
       setAction(false);
+    };
+    const onPointerLeave = () => {
+      setHidden(true);
+      setAction(false);
+    };
+    const onPointerCapabilitiesChange = () => {
+      if (!finePointer.matches) onPointerLeave();
     };
 
     const animate = () => {
@@ -72,13 +100,17 @@ export default function CustomCursor() {
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerout", onPointerOut);
+    window.addEventListener("pointerleave", onPointerLeave);
     document.addEventListener("pointerover", onPointerOver);
+    finePointer.addEventListener("change", onPointerCapabilitiesChange);
     animationFrame = window.requestAnimationFrame(animate);
 
     return () => {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerout", onPointerOut);
+      window.removeEventListener("pointerleave", onPointerLeave);
       document.removeEventListener("pointerover", onPointerOver);
+      finePointer.removeEventListener("change", onPointerCapabilitiesChange);
       window.cancelAnimationFrame(animationFrame);
       delete document.documentElement.dataset.customCursor;
     };
