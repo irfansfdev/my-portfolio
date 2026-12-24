@@ -1,10 +1,13 @@
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Film, FileText, FolderKanban, Mail, Phone, ShoppingBag } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Film, FileText, FolderKanban, Mail, ShoppingBag } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import OrbitStack from "./OrbitStack";
 import GithubIcon from "./icons/GithubIcon";
 import LinkedinIcon from "./icons/LinkedinIcon";
 import { useIntro } from "./IntroProvider";
+import { PROJECT_COUNT } from "./Projects";
+import { skills } from "./Skills";
+import { siteProfile } from "../data/profile";
 
 type HeroMotionTokens = {
   slowSeconds: number;
@@ -77,12 +80,24 @@ function MagneticButton({
       rel={rel}
       onMouseMove={handleMouse}
       onMouseLeave={reset}
-      className={`magnetic-btn transition-transform duration-200 ease-out ${className}`}
+      className={`magnetic-btn ${className}`}
     >
       {children}
     </a>
   );
 }
+
+const proofTechnologyOrder = ["Next.js", "Supabase", "Django", "Laravel", "Tailwind CSS"];
+const proofTechnologies = proofTechnologyOrder
+  .filter((name) => skills.some((skill) => skill.name === name))
+  .slice(0, 4)
+  .map((name) => name === "Tailwind CSS" ? "Tailwind" : name);
+
+const profileSocialLinks = [
+  { icon: GithubIcon, href: siteProfile.links.github, label: "GitHub" },
+  { icon: LinkedinIcon, href: siteProfile.links.linkedin, label: "LinkedIn" },
+  { icon: Mail, href: siteProfile.links.email, label: "Email" },
+].filter((item) => Boolean(item.href));
 
 const featuredProjects = [
   {
@@ -345,10 +360,10 @@ export default function Hero() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10"
         style={{
-          backgroundImage: "radial-gradient(ellipse at 70% 50%, color-mix(in srgb, var(--theme-primary) 18%, transparent) 0%, transparent 65%), linear-gradient(color-mix(in srgb, var(--theme-primary) 3.5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--theme-primary) 3.5%, transparent) 1px, transparent 1px)",
+          backgroundImage: "radial-gradient(ellipse at 70% 50%, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 65%), linear-gradient(color-mix(in srgb, var(--accent) 3.5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--accent) 3.5%, transparent) 1px, transparent 1px)",
           backgroundSize: "auto, 56px 56px, 56px 56px",
-          maskImage: "radial-gradient(ellipse at 70% 50%, var(--text-white) 0%, transparent 70%)",
-          WebkitMaskImage: "radial-gradient(ellipse at 70% 50%, var(--text-white) 0%, transparent 70%)",
+          maskImage: "radial-gradient(ellipse at 70% 50%, var(--fg) 0%, transparent 70%)",
+          WebkitMaskImage: "radial-gradient(ellipse at 70% 50%, var(--fg) 0%, transparent 70%)",
         }}
       />
 
@@ -356,21 +371,21 @@ export default function Hero() {
         <div className="hero-copy min-w-0 overflow-visible [container-type:inline-size]">
           <motion.div
             {...entrance(0)}
-            className="availability-badge mb-6 inline-flex h-[50px] max-w-full items-center gap-3 rounded-2xl border px-3 py-2 font-mono text-[clamp(9px,1.6cqi,12px)] uppercase tracking-[0.12em]"
+            className="availability-badge mb-6 inline-flex h-[50px] max-w-full items-center gap-3 rounded-2xl border px-3 py-2 font-mono text-[clamp(11px,1.6cqi,12px)] uppercase tracking-[0.12em]"
             style={{
               borderColor: "color-mix(in srgb, var(--hero-accent) 30%, transparent)",
-              color: "var(--text-secondary)",
+              color: "var(--fg-muted)",
             }}
           >
             <span className="relative flex h-2.5 w-2.5 shrink-0">
               <span
                 aria-hidden="true"
-                className="absolute inline-flex h-full w-full animate-ping rounded-full bg-(--theme-primary) opacity-75 motion-reduce:animate-none"
+                className="hero-availability-pulse absolute inline-flex h-full w-full rounded-full opacity-75"
                 style={{ backgroundColor: "var(--hero-accent)" }}
               />
               <span
                 aria-hidden="true"
-                className="relative inline-flex h-2.5 w-2.5 rounded-full bg-(--theme-primary)"
+                className="relative inline-flex h-2.5 w-2.5 rounded-full"
                 style={{
                   backgroundColor: "var(--hero-accent)",
                   boxShadow: "0 0 8px color-mix(in srgb, var(--hero-accent) 70%, transparent)",
@@ -378,10 +393,10 @@ export default function Hero() {
               />
             </span>
             <span className="flex min-w-0 flex-col gap-1">
-              <span className="availability-copy whitespace-nowrap text-[10px] font-bold tracking-[0.15em] max-[767px]:whitespace-normal sm:text-[11px]">
+              <span className="availability-copy whitespace-nowrap text-[11px] font-bold tracking-[0.15em] max-[767px]:whitespace-normal">
                 AVAILABLE FOR FREELANCE &amp; FULL-TIME
               </span>
-              <span className="font-mono text-[9px] tracking-[0.14em] text-(--text-muted)">
+              <span className="font-mono text-[11px] tracking-[0.14em] text-(--fg-muted)">
                 KARACHI, PAKISTAN
               </span>
             </span>
@@ -390,7 +405,7 @@ export default function Hero() {
           <h1
             data-hero-heading
             aria-label="Muhammad Irfan"
-            className="hero-name font-display select-none font-extrabold text-white"
+            className="hero-name font-display select-none font-extrabold"
             style={{
               opacity: heroNameVisible ? 1 : 0,
               whiteSpace: "nowrap",
@@ -403,22 +418,21 @@ export default function Hero() {
             <motion.span
               {...entrance(1)}
               className="block whitespace-nowrap leading-[0.9]"
+              style={{ color: "var(--accent)" }}
             >
-              <span className="hero-name-theme">{firstName.slice(0, 4)}</span>
-              <span className="hero-name-split-letter">{firstName.slice(4, 5)}</span>
-              {firstName.slice(5)}
+              {firstName}
             </motion.span>
             <motion.span
               {...entrance(2)}
               className="block whitespace-nowrap leading-[0.9]"
-              style={{ color: "var(--theme-primary)" }}
+              style={{ color: "var(--fg)" }}
             >
               {lastName}.
             </motion.span>
           </h1>
 
           <div
-            className="mt-6 h-[2px] w-28 rounded-full sm:w-36"
+            className="hero-title-rule mt-6 h-[2px] w-28 rounded-full sm:w-36"
             style={{
               background: "linear-gradient(90deg, var(--hero-accent), transparent)",
               boxShadow: "0 0 16px color-mix(in srgb, var(--hero-accent) 42%, transparent)",
@@ -427,13 +441,13 @@ export default function Hero() {
 
           <motion.p
             {...entrance(3)}
-            className="mt-6 max-w-xl text-[1.25rem] font-semibold leading-snug text-white sm:text-[1.8rem]"
+            className="hero-subtitle mt-6 max-w-xl text-[1.25rem] font-semibold leading-snug text-(--fg) sm:text-[1.8rem]"
           >
-            Full-Stack Developer <span style={{ color: "var(--hero-accent)" }}>&amp;</span> Next.js Engineer
+            {siteProfile.title} <span style={{ color: "var(--hero-accent)" }}>&amp;</span> Next.js Engineer
           </motion.p>
           <motion.p
             {...entrance(4)}
-            className="mt-3 max-w-[520px] text-lg leading-relaxed text-(--text-secondary) sm:text-xl"
+            className="hero-description mt-3 max-w-[520px] text-lg leading-relaxed text-(--fg-muted) sm:text-xl"
           >
             I build fast, secure, multi-role web apps with Next.js, TypeScript and Supabase.
           </motion.p>
@@ -461,74 +475,87 @@ export default function Hero() {
             </MagneticButton>
           </motion.div>
 
+          <motion.p
+            {...entrance(6)}
+            className="hero-proof mt-4 font-mono text-[13px] leading-relaxed text-(--fg-muted)"
+          >
+            {PROJECT_COUNT} projects built · {proofTechnologies.join(" · ")}
+          </motion.p>
         </div>
 
         <OrbitStack />
 
         <motion.div
-          {...entrance(6)}
-          className="hero-social mt-8 flex items-center gap-5 border-t border-white/10 pt-5 sm:mt-10"
+          {...entrance(7)}
+          className="hero-social mt-8 flex items-center gap-3 border-t pt-5 sm:mt-10"
         >
-          {[
-            { icon: GithubIcon, href: "https://github.com/irfansfdev", label: "GitHub" },
-            { icon: LinkedinIcon, href: "https://linkedin.com/in/muhammad-irfan99", label: "LinkedIn" },
-            { icon: Mail, href: "mailto:irfan.sfdev@gmail.com", label: "Email" },
-            { icon: Phone, href: "tel:+923412061104", label: "Phone" },
-          ].map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={item.label}
-              title={item.label}
-              className="hero-social-link text-slate-400 transition-colors duration-150 ease-in-out hover:text-(--theme-primary)"
-            >
-              <item.icon size={22} />
-            </a>
-          ))}
-          <a href="#skills" className="hero-scroll ml-auto flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-slate-500 transition-colors hover:text-(--theme-primary) sm:text-[10px]">
+          <div className="flex items-center gap-2">
+            {profileSocialLinks.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={item.label}
+                title={item.label}
+                className="hero-social-link"
+              >
+                <item.icon size={16} aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+          <a href="#skills" className="hero-scroll ml-auto flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-(--fg-muted)">
             Scroll to explore <ArrowDown size={13} />
           </a>
         </motion.div>
       </div>
       <style>{`
         #home {
-          --hero-accent: var(--theme-primary);
+          --hero-accent: var(--accent);
         }
 
         #home.hero-section {
           background: radial-gradient(ellipse at 74% 48%, color-mix(in srgb, var(--hero-accent) 8%, transparent), transparent 48%);
         }
 
+        #home .rounded-2xl {
+          border-radius: var(--radius-lg);
+        }
+
+        #home .rounded-full {
+          border-radius: var(--radius-pill);
+        }
+
+        #home .hero-availability-pulse {
+          animation: hero-availability-pulse var(--dur-slow) var(--ease-main) infinite;
+        }
+
+        @keyframes hero-availability-pulse {
+          0%, 100% { transform: scale(1); opacity: 0.75; }
+          50% { transform: scale(1.7); opacity: 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          #home .hero-availability-pulse {
+            animation: none;
+          }
+        }
+
         #home .hero-name {
-          font-size: clamp(4rem, 18cqi, 11rem);
+          font-size: min(clamp(4rem, 18cqi, 11rem), 17dvh);
           line-height: 0.9;
           width: max-content;
           transform: scaleX(0.45);
           transform-origin: left center;
           white-space: nowrap;
-          color: var(--text-white);
+          color: var(--fg);
         }
 
         #home .availability-badge {
           background: color-mix(in srgb, var(--theme-bg-darker) 72%, transparent);
-          box-shadow: inset 0 1px color-mix(in srgb, var(--text-white) 4%, transparent), 0 8px 24px color-mix(in srgb, var(--theme-bg-darkest) 12%, transparent);
+          box-shadow: inset 0 1px color-mix(in srgb, var(--fg) 4%, transparent), 0 8px 24px color-mix(in srgb, var(--bg) 12%, transparent);
           backdrop-filter: blur(12px);
           -webkit-backdrop-filter: blur(12px);
-        }
-
-        #home .hero-name-theme {
-          color: var(--theme-primary);
-        }
-
-        #home .hero-name-split-letter {
-          display: inline-block;
-          background: linear-gradient(90deg, var(--theme-primary) 0 50%, var(--text-white) 50% 100%);
-          background-clip: text;
-          -webkit-background-clip: text;
-          color: transparent;
-          -webkit-text-fill-color: transparent;
         }
 
         #home .hero-button {
@@ -536,9 +563,9 @@ export default function Hero() {
           min-height: 48px;
           overflow: hidden;
           isolation: isolate;
-          border-radius: 12px;
+          border-radius: var(--radius-sm);
           transform: translate(var(--magnetic-x, 0px), var(--magnetic-y, 0px));
-          transition: transform 200ms ease;
+          transition: transform var(--dur-fast) var(--ease-main);
         }
 
         #home .hero-button::before {
@@ -549,7 +576,7 @@ export default function Hero() {
           background: color-mix(in srgb, var(--hero-accent) 18%, transparent);
           content: "";
           opacity: 0;
-          transition: opacity 200ms ease;
+          transition: opacity var(--dur-fast) var(--ease-main);
         }
 
         #home .hero-button:hover {
@@ -565,28 +592,59 @@ export default function Hero() {
           outline-offset: 3px;
         }
 
+        #home .hero-button svg {
+          transition-duration: var(--dur-fast);
+          transition-timing-function: var(--ease-main);
+        }
+
         #home .hero-button--primary {
           border: 1px solid var(--hero-accent);
           background: var(--hero-accent);
           box-shadow: 0 6px 24px color-mix(in srgb, var(--hero-accent) 27%, transparent);
-          color: var(--theme-bg-darkest);
+          color: var(--accent-fg);
         }
 
         #home .hero-button--secondary {
           border: 1px solid color-mix(in srgb, var(--hero-accent) 38%, transparent);
           background: color-mix(in srgb, var(--theme-bg-darker) 72%, transparent);
-          color: var(--text-primary);
+          color: var(--fg);
           backdrop-filter: blur(10px);
         }
 
-        #home .hero-social-link:hover,
+        #home .hero-social-link,
         #home .hero-scroll:hover {
           color: var(--hero-accent);
+        }
+
+        #home .hero-social {
+          border-color: var(--border);
+        }
+
+        #home .hero-social-link {
+          display: grid;
+          width: 40px;
+          height: 40px;
+          place-items: center;
+          border: 1px solid var(--border);
+          border-radius: var(--radius-pill);
+          color: var(--fg-muted);
+          transition: border-color var(--dur-fast) var(--ease-main), color var(--dur-fast) var(--ease-main);
+        }
+
+        #home .hero-social-link:hover {
+          border-color: var(--hero-accent);
+          color: var(--hero-accent);
+        }
+
+        #home .hero-social-link:focus-visible {
+          outline: 2px solid var(--hero-accent);
+          outline-offset: 3px;
         }
 
         @media (min-width: 1024px) {
           #home .hero-layout {
             top: 32px;
+            align-items: start;
             grid-template-areas: "copy visual" "social visual";
             grid-template-columns: minmax(0, 1.08fr) minmax(420px, 0.92fr);
             grid-template-rows: auto auto;
@@ -664,6 +722,51 @@ export default function Hero() {
 
           #home .hero-scroll {
             display: none;
+          }
+        }
+
+        @media (min-width: 1024px) and (max-height: 800px) {
+          #home.hero-section {
+            min-height: 100dvh;
+            padding-top: calc(64px + 3dvh);
+            padding-bottom: 2dvh;
+          }
+
+          #home .hero-layout {
+            top: 0;
+          }
+
+          #home .availability-badge {
+            margin-bottom: 2dvh;
+          }
+
+          #home .hero-name {
+            font-size: min(clamp(4rem, 18cqi, 11rem), 17dvh);
+          }
+
+          #home .hero-title-rule {
+            margin-top: 2dvh;
+          }
+
+          #home .hero-subtitle {
+            margin-top: 2dvh;
+          }
+
+          #home .hero-description {
+            margin-top: 1.5dvh;
+          }
+
+          #home .hero-buttons {
+            margin-top: 2dvh;
+          }
+
+          #home .hero-proof {
+            margin-top: 1.5dvh;
+          }
+
+          #home .hero-social {
+            margin-top: 2dvh;
+            padding-top: 1.5dvh;
           }
         }
       `}</style>

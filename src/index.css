@@ -18,6 +18,18 @@
   --mut: var(--text-secondary);
   --ac: var(--theme-primary);
   --ok: var(--theme-bg-darkest);
+  --dur-orbit-nodes: 64s;
+  --dur-orbit-outer: 60s;
+  --dur-orbit-mid: 40s;
+  --dur-orbit-inner: 22s;
+  --dur-orbit-scan: 2.4s;
+  --dur-orbit-line: 1.2s;
+  --dur-orbit-pulse: 3.5s;
+  --dur-orbit-breathe: 4s;
+  --dur-orbit-ui: 300ms;
+  --ease-linear: linear;
+  --ease-out-soft: cubic-bezier(0, 0, 0.2, 1);
+  --ease-pulse: cubic-bezier(0.4, 0, 0.6, 1);
 }
 
 @media (min-width: 40rem) {
@@ -58,6 +70,7 @@
   --fg-subtle: var(--text-muted);
   --border: var(--glass-border);
   --accent: var(--theme-primary);
+  --accent-2: var(--theme-secondary);
   --accent-glow: color-mix(in srgb, var(--theme-primary) 22%, transparent);
   --radius-md: 14px;
   --radius-lg: 24px;
@@ -138,6 +151,7 @@
   --fg-subtle: var(--text-muted);
   --border: var(--glass-border);
   --accent: var(--theme-primary);
+  --accent-2: var(--theme-secondary);
   --accent-glow: color-mix(in srgb, var(--theme-primary) 26%, transparent);
   --radius-md: 12px;
   --radius-lg: 20px;
@@ -207,6 +221,7 @@
   --fg-subtle: var(--text-muted);
   --border: var(--glass-border);
   --accent: var(--theme-primary);
+  --accent-2: var(--theme-secondary);
   --accent-glow: color-mix(in srgb, var(--theme-primary) 24%, transparent);
   --radius-md: 16px;
   --radius-lg: 28px;
@@ -276,6 +291,7 @@
   --fg-subtle: var(--text-muted);
   --border: var(--glass-border);
   --accent: var(--theme-primary);
+  --accent-2: var(--theme-secondary);
   --accent-glow: color-mix(in srgb, var(--theme-primary) 28%, transparent);
   --radius-md: 18px;
   --radius-lg: 30px;
@@ -345,6 +361,7 @@
   --fg-subtle: var(--text-muted);
   --border: var(--glass-border);
   --accent: var(--theme-primary);
+  --accent-2: var(--theme-secondary);
   --accent-glow: color-mix(in srgb, var(--theme-primary) 20%, transparent);
   --radius-md: 10px;
   --radius-lg: 18px;

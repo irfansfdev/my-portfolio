@@ -16,7 +16,7 @@ interface PositionedSkill extends Skill {
   y: number;
 }
 
-const skills: Skill[] = [
+export const skills: Skill[] = [
   { name: "React.js", group: "Frameworks", weight: 2, related: ["Next.js", "React Router", "JavaScript (ES6+)", "TypeScript"] },
   { name: "JavaScript (ES6+)", group: "Core", weight: 2, related: ["TypeScript", "React.js", "HTML5", "Git & GitHub"] },
   { name: "TypeScript", group: "Core", weight: 2, related: ["JavaScript (ES6+)", "React.js", "Next.js", "Git & GitHub"] },
