@@ -10,6 +10,7 @@ import Experience from "./components/Experience";
 import ProjectsShowcase from "./components/ProjectsShowcase";
 import Contact from "./components/Contact";
 import CustomCursor from "./components/CustomCursor";
+import IntroProvider from "./components/IntroProvider";
 
 const sectionTitles: Record<string, string> = {
   home: "Home",
@@ -23,10 +24,7 @@ const sectionTitles: Record<string, string> = {
 export default function App() {
   const [commandOpen, setCommandOpen] = useState(false);
   const [sectionFlash, setSectionFlash] = useState<{ id: string; label: string; key: number } | null>(null);
-  const [theme, setTheme] = useState(() => {
-    const savedTheme = localStorage.getItem("portfolio-theme");
-    return savedTheme === "light" ? "cyberpunk" : savedTheme || "cyberpunk";
-  });
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || "cyberpunk");
   const [triggerPulse, setTriggerPulse] = useState(false);
   const flashKey = useRef(0);
   const flashTimeout = useRef<number | null>(null);
@@ -188,14 +186,16 @@ export default function App() {
       <CommandMenu open={commandOpen} onClose={() => setCommandOpen(false)} />
 
       {/* Yahan bhi safety ke liye overflow clip lagaya hai taake sticky scroll blocks glitch na kare */}
-      <main className="relative z-10 w-full overflow-x-clip">
-        <Hero />
-        <Skills />
-        <About />
-        <Experience />
-        <ProjectsShowcase />
-        <Contact />
-      </main>
+      <IntroProvider>
+        <main id="main-content" tabIndex={-1} className="relative z-10 w-full overflow-x-clip">
+          <Hero />
+          <Skills />
+          <About />
+          <Experience />
+          <ProjectsShowcase />
+          <Contact />
+        </main>
+      </IntroProvider>
     </div>
   );
 }

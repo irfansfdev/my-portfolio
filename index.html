@@ -10,8 +10,48 @@
       href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@300..800&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&family=Syne:wght@400..800&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="/src/index.css" />
+    <link rel="stylesheet" href="/src/intro.css" />
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const themes = ["cyberpunk", "emerald", "sunset", "lavender", "bumblebee"];
+        let savedTheme = null;
+        try {
+          savedTheme = window.localStorage.getItem("portfolio-theme");
+        } catch (error) {
+          console.error("Could not read the saved portfolio theme.", error);
+        }
+        root.setAttribute("data-theme", themes.includes(savedTheme) ? savedTheme : "cyberpunk");
+
+        const forced = new URLSearchParams(window.location.search).get("intro") === "1";
+        let seen = false;
+        if (!forced) {
+          try {
+            seen = window.sessionStorage.getItem("intro-seen") === "true";
+          } catch (error) {
+            console.error("Could not read the intro session state.", error);
+          }
+        }
+
+        if (seen) {
+          root.dataset.intro = "done";
+          root.classList.add("intro-seen");
+        } else {
+          root.style.setProperty(
+            "--intro-scrollbar-compensation",
+            `${window.innerWidth - root.clientWidth}px`,
+          );
+          root.dataset.intro = "playing";
+          root.classList.add("intro-playing");
+        }
+      })();
+    </script>
   </head>
   <body>
+    <div id="intro-loader-root" role="status" aria-live="polite">
+      <span class="intro-visually-hidden">Loading portfolio</span>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

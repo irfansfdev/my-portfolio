@@ -11,6 +11,7 @@ import {
   isProjectScreenshotLoaded,
   prefetchProjectScreenshot,
 } from "../utils/projectScreenshots";
+import { useIntro } from "./IntroProvider";
 import styles from "./ProjectsShowcase.module.css";
 
 type ModalTab = "interactive" | "screens";
@@ -847,6 +848,7 @@ function ProjectScreens({ project }: { project: (typeof projects)[number] }) {
 
 export default function ProjectsShowcase() {
   const reducedMotion = useReducedMotion() ?? false;
+  const { allowBackgroundPrefetch } = useIntro();
   const [motionTokens, setMotionTokens] = useState(readMotionTokens);
   const [active, setActive] = useState(0);
   const [detailIndex, setDetailIndex] = useState<number | null>(null);
@@ -863,16 +865,28 @@ export default function ProjectsShowcase() {
   const DetailPreview = detailProject?.Preview;
 
   useEffect(() => {
+    if (!allowBackgroundPrefetch) return undefined;
     const prioritized = new Set(PROJECT_SCREENSHOT_SOURCES.slice(active, active + 3).flat());
     prioritized.forEach((src) => prefetchProjectScreenshot(src, true));
-  }, [active]);
+    return undefined;
+  }, [active, allowBackgroundPrefetch]);
 
   useEffect(() => {
+    if (!allowBackgroundPrefetch) return undefined;
     const initiallyPrioritized = new Set(PROJECT_SCREENSHOT_SOURCES.slice(0, 3).flat());
-    const prefetchRemaining = () => {
-      PROJECT_SCREENSHOT_SOURCES.flat().forEach((src) => {
-        if (!initiallyPrioritized.has(src)) prefetchProjectScreenshot(src, false);
-      });
+    const prefetchRemaining = async () => {
+      const remaining = PROJECT_SCREENSHOT_SOURCES
+        .map((sources) => sources.filter((src) => !initiallyPrioritized.has(src)))
+        .filter((sources) => sources.length > 0);
+      let nextProject = 0;
+      const worker = async () => {
+        while (nextProject < remaining.length) {
+          const sources = remaining[nextProject];
+          nextProject += 1;
+          await Promise.all(sources.map((src) => prefetchProjectScreenshot(src, false)));
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(3, remaining.length) }, () => worker()));
     };
     type IdleWindow = Window & {
       requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
@@ -886,7 +900,7 @@ export default function ProjectsShowcase() {
 
     const handle = window.setTimeout(prefetchRemaining, 500);
     return () => window.clearTimeout(handle);
-  }, []);
+  }, [allowBackgroundPrefetch]);
 
   useEffect(() => {
     const observer = new MutationObserver(() => setMotionTokens(readMotionTokens()));

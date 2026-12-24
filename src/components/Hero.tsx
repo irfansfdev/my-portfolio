@@ -4,6 +4,39 @@ import { useEffect, useRef, useState } from "react";
 import OrbitStack from "./OrbitStack";
 import GithubIcon from "./icons/GithubIcon";
 import LinkedinIcon from "./icons/LinkedinIcon";
+import { useIntro } from "./IntroProvider";
+
+type HeroMotionTokens = {
+  slowSeconds: number;
+  staggerSeconds: number;
+  motionScale: number;
+  ease: [number, number, number, number];
+};
+
+function getHeroMotionTokens(): HeroMotionTokens {
+  const style = getComputedStyle(document.documentElement);
+  const readSeconds = (token: string) => {
+    const value = style.getPropertyValue(token).trim();
+    const amount = Number.parseFloat(value);
+    if (!Number.isFinite(amount)) throw new Error(`Missing or invalid theme token: ${token}`);
+    if (value.endsWith("ms")) return amount / 1000;
+    if (value.endsWith("s")) return amount;
+    throw new Error(`Theme token ${token} must use a time unit.`);
+  };
+  const motionScale = Number.parseFloat(style.getPropertyValue("--motion-scale"));
+  const easing = style.getPropertyValue("--ease-main").match(/cubic-bezier\(([^)]+)\)/);
+  const points = easing?.[1].split(",").map((point) => Number.parseFloat(point.trim()));
+  if (!Number.isFinite(motionScale)) throw new Error("Missing or invalid theme token: --motion-scale");
+  if (!points || points.length !== 4 || points.some((point) => !Number.isFinite(point))) {
+    throw new Error("Theme token --ease-main must be a cubic-bezier value.");
+  }
+  return {
+    slowSeconds: readSeconds("--dur-slow"),
+    staggerSeconds: readSeconds("--dur-stagger"),
+    motionScale,
+    ease: points as HeroMotionTokens["ease"],
+  };
+}
 
 function MagneticButton({
   children,
@@ -288,15 +321,18 @@ export function ProjectShowcase() {
 
 export default function Hero() {
   const shouldReduceMotion = useReducedMotion();
+  const { heroCanAnimate, heroNameVisible } = useIntro();
+  const motionStyle = getHeroMotionTokens();
+  const motionDisabled = shouldReduceMotion || motionStyle.motionScale === 0;
   const firstName = "MUHAMMAD";
   const lastName = "IRFAN";
-  const entrance = (delay: number) => ({
-    initial: shouldReduceMotion ? false : { opacity: 0, y: 16 },
-    animate: { opacity: 1, y: 0 },
+  const entrance = (index: number) => ({
+    initial: motionDisabled ? false : { opacity: 0, y: 16 },
+    animate: motionDisabled || heroCanAnimate ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 },
     transition: {
-      delay: shouldReduceMotion ? 0 : delay,
-      duration: shouldReduceMotion ? 0 : 0.6,
-      ease: [0.22, 1, 0.36, 1] as const,
+      delay: motionDisabled ? 0 : index * motionStyle.staggerSeconds * motionStyle.motionScale,
+      duration: motionDisabled ? 0 : motionStyle.slowSeconds * motionStyle.motionScale,
+      ease: motionStyle.ease,
     },
   });
 
@@ -352,9 +388,11 @@ export default function Hero() {
           </motion.div>
 
           <h1
+            data-hero-heading
             aria-label="Muhammad Irfan"
             className="hero-name font-display select-none font-extrabold text-white"
             style={{
+              opacity: heroNameVisible ? 1 : 0,
               whiteSpace: "nowrap",
               overflowWrap: "normal",
               wordBreak: "keep-all",
@@ -363,7 +401,7 @@ export default function Hero() {
             }}
           >
             <motion.span
-              {...entrance(0.09)}
+              {...entrance(1)}
               className="block whitespace-nowrap leading-[0.9]"
             >
               <span className="hero-name-theme">{firstName.slice(0, 4)}</span>
@@ -371,7 +409,7 @@ export default function Hero() {
               {firstName.slice(5)}
             </motion.span>
             <motion.span
-              {...entrance(0.18)}
+              {...entrance(2)}
               className="block whitespace-nowrap leading-[0.9]"
               style={{ color: "var(--theme-primary)" }}
             >
@@ -388,20 +426,20 @@ export default function Hero() {
           />
 
           <motion.p
-            {...entrance(0.27)}
+            {...entrance(3)}
             className="mt-6 max-w-xl text-[1.25rem] font-semibold leading-snug text-white sm:text-[1.8rem]"
           >
             Full-Stack Developer <span style={{ color: "var(--hero-accent)" }}>&amp;</span> Next.js Engineer
           </motion.p>
           <motion.p
-            {...entrance(0.36)}
+            {...entrance(4)}
             className="mt-3 max-w-[520px] text-lg leading-relaxed text-(--text-secondary) sm:text-xl"
           >
             I build fast, secure, multi-role web apps with Next.js, TypeScript and Supabase.
           </motion.p>
 
           <motion.div
-            {...entrance(0.45)}
+            {...entrance(5)}
             className="hero-buttons mt-6 grid max-w-[520px] grid-cols-1 gap-3 min-[390px]:grid-cols-2"
           >
             <MagneticButton
@@ -428,7 +466,7 @@ export default function Hero() {
         <OrbitStack />
 
         <motion.div
-          {...entrance(0.54)}
+          {...entrance(6)}
           className="hero-social mt-8 flex items-center gap-5 border-t border-white/10 pt-5 sm:mt-10"
         >
           {[

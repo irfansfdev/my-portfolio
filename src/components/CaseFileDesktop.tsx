@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, ExternalLink, GitBranch } from "lucide-react";
 import type { ProjectEntry } from "./Projects";
 import ProjectDevices from "./ProjectDevices";
+import { useIntro } from "./IntroProvider";
 import styles from "./CaseFileDesktop.module.css";
 
 type MotionTokens = {
@@ -69,6 +70,7 @@ export default function CaseFileDesktop({
   const [progress, setProgress] = useState(0);
   const [stackingEnabled, setStackingEnabled] = useState(() => window.matchMedia(STACK_QUERY).matches);
   const [compactLayout, setCompactLayout] = useState(() => window.matchMedia("(max-width: 1023px)").matches);
+  const { allowBackgroundPrefetch } = useIntro();
   const displayIndex = Math.max(0, Math.min(activeIndex, projects.length - 1));
   const gridStyle = getThemeValue("--grid-style");
 
@@ -390,8 +392,8 @@ export default function CaseFileDesktop({
                       <div className={styles.devices}>
                         <ProjectDevices
                           project={project}
-                          enabled={index === displayIndex || index === displayIndex + 1}
-                          priority={index >= displayIndex && index < displayIndex + 3}
+                          enabled={allowBackgroundPrefetch && (index === displayIndex || index === displayIndex + 1)}
+                          priority={allowBackgroundPrefetch && index >= displayIndex && index < displayIndex + 3}
                           desktopLayoutId={`selected-work-preview-${project.id}`}
                           onOpen={() => onOpenProject(index)}
                         />

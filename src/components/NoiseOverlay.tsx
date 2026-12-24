@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-export default function NoiseOverlay() {
+export default function NoiseOverlay({ staticNoise = false }: { staticNoise?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -10,7 +10,7 @@ export default function NoiseOverlay() {
     if (!ctx) return;
     canvas.width = 200;
     canvas.height = 200;
-    let frame: number;
+    let frame = 0;
 
     const render = () => {
       const imageData = ctx.createImageData(200, 200);
@@ -21,13 +21,17 @@ export default function NoiseOverlay() {
           (255 << 24) | (shade << 16) | (shade << 8) | shade;
       }
       ctx.putImageData(imageData, 0, 0);
-      frame = requestAnimationFrame(() => {
-        setTimeout(render, 60);
-      });
+      if (!staticNoise) {
+        frame = requestAnimationFrame(() => {
+          setTimeout(render, 60);
+        });
+      }
     };
     render();
-    return () => cancelAnimationFrame(frame);
-  }, []);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [staticNoise]);
 
   return <canvas ref={canvasRef} className="grain h-full w-full" />;
 }
