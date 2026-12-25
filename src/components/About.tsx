@@ -797,6 +797,25 @@ export default function About() {
           border-color: var(--accent);
           color: var(--accent);
         }
+        @media (min-width: 1024px) {
+          #about .about-project-chips {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+          #about .about-project-chip {
+            min-width: 0;
+            justify-content: space-between;
+            gap: 4px;
+            padding-inline: var(--s1);
+          }
+          #about .about-project-chip span {
+            min-width: 0;
+            white-space: nowrap;
+          }
+          #about .about-project-chip svg {
+            flex: 0 0 auto;
+          }
+        }
         #about .about-path-timeline {
           position: relative;
           min-width: 0;
