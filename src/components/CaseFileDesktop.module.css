@@ -890,7 +890,7 @@
   }
 }
 
-@media (max-height: 699px) and (min-width: 1024px) {
+@media (max-height: 559px) and (min-width: 1024px) {
   .rail {
     position: relative;
     top: auto;
@@ -905,6 +905,7 @@
     height: auto;
     min-height: 0;
     margin-bottom: var(--s3);
+    container-type: normal;
   }
 
   .panelReveal {

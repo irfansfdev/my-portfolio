@@ -12,7 +12,7 @@ type MotionTokens = {
   motionScale: number;
   ease: [number, number, number, number];
 };
-const STACK_QUERY = "(min-width: 1024px) and (min-height: 700px)";
+const STACK_QUERY = "(min-width: 1024px) and (min-height: 560px)";
 const UI_INSTRUCTION = /^(select|click|tap|choose|scroll|press)\b/i;
 
 function getSummary(project: ProjectEntry) {
